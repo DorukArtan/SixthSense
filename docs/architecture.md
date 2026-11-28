@@ -274,6 +274,32 @@ gantt
 3. **4 Aralık – Kod dondurma:** temiz bir bilgisayarda README'deki tek komutla kurulum çalışıyor; mimari çizimi koddan yeniden çizildi; tüm sonuç tabloları `eval/results/` dosyalarından.
 4. **6 Aralık 23.59 – Teslim:** rapor PDF, sunum PDF, video linki ve repo linki her üyenin kendi hesabından yüklendi.
 
+## Durum (28 Kasım)
+
+Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu tabloda yok.
+
+| # | Bileşen | Sahibi | Durum |
+| --- | --- | --- | --- |
+| 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ Bitti ve testli; UCI'den 539.391 satır aktarıldı (27 Kasım kaydı) |
+| 2 | Sözlük ve eşleştirme | Duygu Özbek | ❌ `linking.link` yazılmadı; sözlükte 6 ülke var, "ilk çeyrek" ve "son 3 ay" gibi terimler yok |
+| 3 | Prompt oluşturma | Muhammed Said Tosun | ❌ Yazılmadı |
+| 4 | Model istemcisi | Muhammed Said Tosun | ❌ Ollama ve Gemini çağrıları yazılmadı; 27 Kasım model pilotu kayıtlı değil |
+| 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
+| 6 | Akış denetleyicisi | Muhammed Said Tosun | ❌ Yazılmadı |
+| 7 | Sonuç sunumu | Nilsu Kına | 🟡 GBP çevirisi var; grafik seçimi ve gösterim satırları yazılmadı |
+| 8 | Arayüz | Nilsu Kına | 🟡 Soru formu, SQL, parametreler, tablo ve süre var; grafik yok |
+| 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
+
+Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ❌ (2, 3, 4 ve 6 bekleniyor). 2 Aralık test seti ❌ (0/72 soru).
+
+Teslim kontrol listesinde tamamlanan madde yok. Kısmen yapılanlar:
+
+- **R4:** 7 kaynak listelendi; açılıp doğrulandığına dair kayıt yok.
+- **R5:** sadece yöntem A çalışıyor.
+- **R8:** README, tek komut ve `requirements.txt` var; repoda anahtar, model ağırlığı veya veri dosyası yok. Uygulama uçtan uca çalışmadığı için temiz bilgisayar denemesi henüz anlamlı değil.
+- **R9:** rol tablosu bu dosyada var; raporda ve Excel'de yok.
+- **R10:** `docs/ai-usage.md` tutuluyor; bazı satırlarda kişi ve kontrol hâlâ "TBD".
+
 ## Teslim kontrol listesi
 
 - [ ] **Kayıt:** Excel'de takım, T6 konusu ve her üyenin teknik bileşeni girildi, Status "Complete" (30 Kasım 23.59)
@@ -297,12 +323,28 @@ En kritik bileşenler (veri, LLM akışı, SQL güvenliği, değerlendirme çal�
 
 | Üye | Teknik bileşenler (bileşen tablosundaki no.) | Dosyalar | Ek sorumluluk |
 | --- | --- | --- | --- |
-| Muhammed Said Tosun | 3 Prompt oluşturma · 4 Model istemcisi · 6 Akış denetleyicisi | `rowsetta/prompts.py`, `rowsetta/model.py`, `rowsetta/pipeline.py` | 27 Kasım model pilotu; tek düzeltme hakkı; B–E yöntemlerinin akıştaki ayarları |
-| Mehmet Doruk Artan | 1 Veri aktarımı · 5 SQL doğrulama ve çalıştırma · 9 Değerlendirme (çalıştırıcı + yöntem A) | `scripts/import_uci.py`, `db/schema.sql`, `rowsetta/sql.py`, `eval/run.py`, `eval/templates.py` | `config/non_product_codes.json`; sonuç tabloları (`eval/results/`) |
+| Muhammed Said Tosun | 3 Prompt oluşturma · 4 Model istemcisi · 6 Akış denetleyicisi | `rowsetta/prompts.py`, `rowsetta/model.py`, `rowsetta/pipeline.py` | 27 Kasım model pilotu; tek düzeltme hakkı; B–E yöntemlerinin akıştaki ayarları; mimari çiziminin koddan yeniden çizimi (R3); slaytlar ve video (R2) |
+| Mehmet Doruk Artan | 1 Veri aktarımı · 5 SQL doğrulama ve çalıştırma · 9 Değerlendirme (çalıştırıcı + yöntem A) | `scripts/import_uci.py`, `db/schema.sql`, `rowsetta/sql.py`, `eval/run.py`, `eval/templates.py` | `config/non_product_codes.json`; sonuç tabloları (`eval/results/`); rapor ve literatür (R4); rol tablosu (R9); temiz bilgisayarda kurulum testi (R8) |
 | Nilsu Kına | 7 Sonuç sunumu · 8 Arayüz | `rowsetta/present.py`, `app.py` | Test setindeki referans SQL'lerin kontrolü; Excel süre ölçümü (R7) |
 | Duygu Özbek | 2 Sözlük ve eşleştirme · 9 Değerlendirme (test seti) | `rowsetta/linking.py`, `config/glossary_tr.json`, `eval/questions.jsonl`, `eval/dev_questions.jsonl` | 72 soruluk test seti ve 20 soruluk geliştirme seti |
 
 Kritik yol: gerçek veride test için Mehmet Doruk Artan'un aktarımı 28 Kasım'a, ilk uçtan uca akış için Muhammed Said Tosun'in `pipeline.py`'si 30 Kasım'a yetişmeli. O zamana kadar herkes `tests/fixtures/` içindeki sentetik veriyle çalışır.
+
+### Teslim işleri
+
+Bileşen dışındaki işler (28 Kasım'da sahibi olmayanlar Mehmet Doruk Artan ve Muhammed Said Tosun'e verildi). Muhammed Said Tosun'in işleri kod dondurmadan sonraya konuldu, çünkü 30 Kasım'a kadar kritik yolda o var.
+
+| İş | Sahibi | Tarih |
+| --- | --- | --- |
+| Excel kaydı: takım, T6 ve her üyenin teknik bileşeni | Herkes | 30 Kasım 23.59 |
+| Excel ile süre ölçümü (R7) | Nilsu Kına | 3 Aralık |
+| Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 4 Aralık |
+| Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 4 Aralık |
+| Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 5 Aralık |
+| Rapor (9 başlık, en az bir hata örneği) ve literatür; her kaynak açılıp doğrulanır (R4) | Mehmet Doruk Artan | 6 Aralık |
+| Rol tablosu, Excel kaydıyla aynı (R9) | Mehmet Doruk Artan | 6 Aralık |
+| AI kullanımı (R10): herkes `docs/ai-usage.md`'deki kendi satırlarını tamamlar; rapor tablosu Mehmet Doruk Artan, slayt Muhammed Said Tosun | Herkes | 6 Aralık |
+| Teslim: rapor, sunum, video ve repo linki | Herkes, kendi hesabından | 6 Aralık 23.59 |
 
 ## Kaynaklar
 
