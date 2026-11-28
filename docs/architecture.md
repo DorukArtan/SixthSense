@@ -336,7 +336,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 
 | # | İş | Sahibi | Bağlı olduğu iş | Tarih |
 | --- | --- | --- | --- | --- |
-| 1 | İlk 10 geliştirme sorusu, SQL'leriyle | Duygu Özbek | — | 29 Kasım |
+| 1 | İlk 10 geliştirme sorusu, SQL'leriyle | Muhammed Said Tosun | — | 29 Kasım |
 | 2 | Model pilotu: 3 aday × 10 geliştirme sorusu (planı 27 Kasım'dı) | Muhammed Said Tosun | 1 | 29 Kasım |
 | 3 | `linking.py` ve sözlükte tam ülke listesi | Duygu Özbek | — | 29 Kasım |
 | 4 | `prompts.py`, `model.py`, `pipeline.py` | Muhammed Said Tosun | 2, 3 | 30 Kasım |
