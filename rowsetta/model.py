@@ -64,6 +64,11 @@ def parse_response(text: str) -> ModelResponse:
         for key, value in params.items()
     ):
         raise ModelOutputError("params must map names to strings or integers.")
+    # Some models key params by the placeholder (":start"); SQLite binds the bare name ("start").
+    names = {key.lstrip(":@$"): value for key, value in params.items()}
+    if len(names) != len(params):
+        raise ModelOutputError("Two params have the same name once ':', '@' or '$' is dropped.")
+    params = names
     if kind == "query" and not (sql and sql.strip()):
         raise ModelOutputError("A query response needs SQL.")
     if kind != "query" and not (message and message.strip()):
@@ -85,8 +90,10 @@ class OllamaBackend:
 
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]:
         started = perf_counter()
+        # think=False: with thinking on, qwen3:8b took over 60 s on most pilot questions.
         reply = self.client.chat(
-            model=self.model, messages=messages, format=MODEL_RESPONSE_SCHEMA, options={"temperature": 0},
+            model=self.model, messages=messages, format=MODEL_RESPONSE_SCHEMA,
+            options={"temperature": 0}, think=False,
         )
         call = ModelCall(
             self.name, self.model, latency_ms=(perf_counter() - started) * 1000,

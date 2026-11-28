@@ -47,6 +47,17 @@ def test_parse_response_rejects_output_outside_the_schema(payload):
         parse_response(payload)
 
 
+def test_parse_response_drops_placeholder_prefixes_from_param_names():
+    # qwen3:8b wrote {":start": ...} for `:start` in the SQL; SQLite binds the bare name.
+    response = parse_response(json.dumps({**QUERY, "params": {":start": "2011-05-01", "@end": "2011-06-01", "$c1": "France"}}))
+    assert response.params == {"start": "2011-05-01", "end": "2011-06-01", "c1": "France"}
+
+
+def test_parse_response_rejects_param_names_that_collide_after_dropping_prefixes():
+    with pytest.raises(ModelOutputError):
+        parse_response(json.dumps({**QUERY, "params": {":c1": "France", "c1": "Germany"}}))
+
+
 def test_parse_response_accepts_clarify_with_a_message():
     response = parse_response(json.dumps(
         {"kind": "clarify", "sql": None, "params": {}, "metric": None, "message": "Adet mi, tutar mı?"}
@@ -64,14 +75,16 @@ class FakeOllama:
         return {"message": {"role": "assistant", "content": self.content}, "prompt_eval_count": 120, "eval_count": 40}
 
 
-def test_ollama_backend_requests_structured_output_at_temperature_zero():
+def test_ollama_backend_requests_structured_output_at_temperature_zero_without_thinking():
     client = FakeOllama(json.dumps(QUERY))
     backend = OllamaBackend(Settings(ollama_model="qwen-test"), client=client)
 
     response, call = backend.generate(MESSAGES)
 
+    # Thinking made qwen3:8b exceed the 60 s model timeout on 7 of 10 pilot questions.
     assert client.calls == [{
-        "model": "qwen-test", "messages": MESSAGES, "format": MODEL_RESPONSE_SCHEMA, "options": {"temperature": 0},
+        "model": "qwen-test", "messages": MESSAGES, "format": MODEL_RESPONSE_SCHEMA,
+        "options": {"temperature": 0}, "think": False,
     }]
     assert response.sql == QUERY["sql"]
     assert (call.backend, call.model, call.input_tokens, call.output_tokens) == ("ollama", "qwen-test", 120, 40)
