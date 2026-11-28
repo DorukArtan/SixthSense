@@ -176,6 +176,16 @@ Ana metrik execution accuracy: 60 yanıtlanabilir sorudan kaçı referans SQL il
 
 A–D aynı çalıştırıcıyı ve SQL kontrolünü kullanır. B–D aynı yerel modeli ve ayarları kullanır. Gemini'nin ücretsiz katmanında gönderilen veri ürün geliştirmede kullanılabildiği için bu, gizlilik sütununa yazılır.
 
+**İlk karşılaştırma (geliştirme seti, 28 Kasım, demo MacBook, `qwen2.5-coder:7b`).** Örnekler aynı setten geldiği için iyimser; rapordaki R5 tablosu dondurulmuş test setinden yapılır.
+
+| Yöntem | SQL doğru | Açıklama / kapsam dışı | Medyan uçtan uca süre | Sonuç dosyası |
+| --- | --- | --- | --- | --- |
+| B | 5/8 | 0/2 | 6,8 sn | `eval/results/B_20261128T222843445077Z.csv` |
+| C | 8/8 | 2/2 | 7,4 sn | `eval/results/C_20261128T223003127385Z.csv` |
+| D | 8/8 | 2/2 | 7,3 sn | `eval/results/D_20261128T220918477045Z.csv` |
+
+Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
+
 ### Kaydedilecek ölçümler
 
 - **Doğruluk:** ilk deneme ve düzeltme sonrası execution accuracy; sıralı sorularda sıra da kontrol edilir. Tutarlar yuvarlanmadan önce karşılaştırılır.
@@ -364,7 +374,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 8 | Kalan 10 geliştirme sorusu | Duygu Özbek | — | 1 Aralık |
 | 9 | 72 soruluk test seti ve referans SQL'leri | Duygu Özbek | — | 2 Aralık |
 | 10 | Referans SQL kontrolü; test seti dondurulur | Nilsu Kına | 9 | 2 Aralık |
-| 11 | B–E yöntemlerinin akıştaki ayarları | Muhammed Said Tosun | 4 | 2 Aralık |
+| 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
 | 12 | Açıklama sorusunun cevabını `pipeline.answer`'a geri verecek parametre | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
 | 14 | Gemini API anahtarı; E'nin maliyet ve gizlilik kaydı | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
