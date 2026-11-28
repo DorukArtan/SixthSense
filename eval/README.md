@@ -16,6 +16,7 @@ One JSON object per line:
 - `category`: `filter_group` | `ranking` | `temporal_credit` | `ambiguous` | `unsupported`
 - `expected_kind`: `query` | `clarify` | `unsupported`
 - `ordered`: compare row order when true, row multisets (with duplicate counts) when false
+- Column order does not matter: an answer with the same columns in another order matches (as in Zhong et al., 2020). Extra or missing columns count as a failure.
 - Compare money in integer units before display rounding.
 
 Execution accuracy = answerable questions whose result equals the gold result / 60. Errors and unexpected clarifications count as failures.

@@ -64,7 +64,7 @@ class QueryResult:
     elapsed_ms: float
 
 
-@dataclass
+@dataclass(eq=False)  # keep Exception's identity equality and hash
 class SqlError(Exception):
     """Raised by sql.validate / sql.run_query."""
 

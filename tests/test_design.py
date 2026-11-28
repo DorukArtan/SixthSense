@@ -193,6 +193,22 @@ def test_validate_classifies_invalid_queries(sample, sql, params, kind):
     assert failure.value.kind == kind
 
 
+def test_run_accepts_repeated_trailing_semicolons(sample):
+    result = run_query("SELECT COUNT(*) AS n FROM sales;; \n", {}, sample[0], timeout_s=3, max_rows=200)
+    assert result.rows == [(10,)]
+
+
+def test_run_never_builds_a_50_mb_value(sample):
+    db, *_ = sample
+    # One VM step builds each value, so the progress-handler deadline cannot stop it.
+    with pytest.raises(SqlError) as failure:
+        run_query("SELECT length(zeroblob(50000000)) AS n", {}, db, timeout_s=3, max_rows=1)
+    assert failure.value.kind == "runtime"
+    # printf returns NULL instead of an error once the length limit is reached.
+    result = run_query("SELECT length(printf('%.*c', 50000000, 'x')) AS n", {}, db, timeout_s=3, max_rows=1)
+    assert result.rows == [(None,)]
+
+
 def test_run_rejects_writes_before_sqlite_execution(sample):
     db, *_ = sample
     with pytest.raises(SqlError) as failure:

@@ -21,6 +21,11 @@ def test_repairable_errors():
     assert not SqlError("policy", "DELETE is not allowed").repairable
 
 
+def test_sql_errors_are_hashable_like_other_exceptions():
+    error = SqlError("column", "no such column: x")
+    assert {error: "seen"}[error] == "seen"
+
+
 def test_glossary_is_valid_json():
     glossary = json.loads((ROOT / "config" / "glossary_tr.json").read_text(encoding="utf-8"))
     assert {"metrics", "countries", "months"} <= set(glossary)

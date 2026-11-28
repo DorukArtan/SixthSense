@@ -79,6 +79,7 @@ GROUPED_TEMPLATES = {
 }
 RANKED_TEMPLATES = {frozenset({"country"}): "country_ranking", frozenset({"product"}): "product_ranking"}
 PRODUCT_TEMPLATES = frozenset({"by_product", "product_ranking", "product_total"})
+GLOSSARY_KEYS = frozenset({"metrics", "countries", "months", "dataset_range"})
 CONNECTING_WORDS = frozenset({
     "ve", "ile", "icin", "ait", "gore", "olarak", "bakimindan", "olan", "sahip", "yapilan", "satildi",
     "ay", "ayi", "ayinda", "yil", "yili", "yilinda", "tarihinde", "toplam", "toplami", "toplamda",
@@ -235,12 +236,16 @@ def answer(question: str, settings: Settings) -> Answer:
     """Match a Turkish question and execute the resulting SQL without a model call."""
     started = perf_counter()
     try:
-        matched = _compile_question(question, load_glossary(settings.glossary_path))
-    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        glossary = load_glossary(settings.glossary_path)
+        if not isinstance(glossary, dict) or not GLOSSARY_KEYS <= glossary.keys():
+            raise ValueError(f"{settings.glossary_path} needs {', '.join(sorted(GLOSSARY_KEYS))}")
+    except (OSError, ValueError):
         return Answer(
             "error", question, message="Yöntem A sözlüğü okunamadı.",
             timings_ms={"total": (perf_counter() - started) * 1000},
         )
+    # Errors raised here are bugs in this module, so they are not reported as a glossary problem.
+    matched = _compile_question(question, glossary)
     timings = {"linking": (perf_counter() - started) * 1000}
     if matched is None:
         timings["total"] = (perf_counter() - started) * 1000
@@ -256,15 +261,17 @@ def answer(question: str, settings: Settings) -> Answer:
         return Answer("error", question, sql=sql, params=params, message=message, timings_ms=timings)
 
     timings.update(sql=result.elapsed_ms, total=(perf_counter() - started) * 1000)
+    # SUM over no rows returns one NULL row; that is "no data", not a value to chart.
+    has_values = any(value is not None for row in result.rows for value in row)
     return Answer(
-        status="ok" if result.rows else "empty",
+        status="ok" if has_values else "empty",
         question=question,
         sql=sql,
         params=params,
         columns=result.columns,
         rows=result.rows,
         truncated=result.truncated,
-        chart=chart if result.rows else None,
-        message=None if result.rows else "Bu filtrelerle kayıt bulunamadı.",
+        chart=chart if has_values else None,
+        message=None if has_values else "Bu filtrelerle kayıt bulunamadı.",
         timings_ms=timings,
     )

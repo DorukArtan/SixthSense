@@ -86,6 +86,31 @@ def test_method_a_preserves_sql_and_headers_for_an_empty_result(template_setting
     assert result.rows == []
 
 
+def test_method_a_reports_a_total_over_no_rows_as_empty(template_settings):
+    # The fixture has no December 2010 sales, so SUM returns one NULL row.
+    result = answer("Aralık 2010 net satış", template_settings)
+    assert result.status == "empty"
+    assert result.chart is None
+    assert result.message == "Bu filtrelerle kayıt bulunamadı."
+    assert result.sql
+    assert result.rows == [(None,)]  # kept as executed, so scoring still matches the gold SQL
+
+
+def test_method_a_does_not_report_its_own_bugs_as_a_glossary_error(template_settings, monkeypatch):
+    from eval import templates
+
+    monkeypatch.setattr(templates, "TEMPLATES", {})  # a template table out of sync with _pick_template
+    with pytest.raises(KeyError):
+        answer(COUNTRY_QUESTION, template_settings)
+
+
+def test_method_a_reports_an_incomplete_glossary(template_settings, tmp_path):
+    glossary = tmp_path / "glossary.json"
+    glossary.write_text('{"metrics": {}, "countries": {}}', encoding="utf-8")
+    result = answer(COUNTRY_QUESTION, replace(template_settings, glossary_path=glossary))
+    assert (result.status, result.message) == ("error", "Yöntem A sözlüğü okunamadı.")
+
+
 @pytest.mark.parametrize("question", [
     "Aralık ayındaki net satış ne kadar?",
     "Mayıs ve Haziran net satışlarını karşılaştır",

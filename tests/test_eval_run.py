@@ -120,6 +120,39 @@ def test_scoring_respects_order_duplicate_counts_and_truncation(ordered, rows, t
     assert run._failure_reason(question, answer, gold) == failure
 
 
+@pytest.mark.parametrize(("ordered", "rows", "failure"), [
+    (True, [(325000, "France"), (181250, "Germany")], ""),
+    (False, [(181250, "Germany"), (325000, "France")], ""),
+    (True, [(181250, "Germany"), (325000, "France")], "row_mismatch"),
+    (False, [("France", 325000, 1), ("Germany", 181250, 1)], "row_mismatch"),
+    (False, [("France", 325000), (181250, "Germany")], "row_mismatch"),
+])
+def test_scoring_ignores_column_order_but_not_extra_columns(ordered, rows, failure):
+    question = run.Question("test", "Question", "filter_group", "query", ordered, "SELECT 1", {})
+    gold = QueryResult(["country", "net_sales_u"], GOLD_ROWS, False, 0.0)
+    answer = Answer("ok", question.text, rows=rows)
+    assert run._failure_reason(question, answer, gold) == failure
+
+
+def test_a_model_exception_is_recorded_and_the_run_continues(tmp_path, monkeypatch, settings):
+    def predict(question, settings, *, method):
+        if not answered:
+            answered.append(question)
+            raise ConnectionError("Ollama is not running")
+        return Answer("ok", question, rows=GOLD_ROWS)
+
+    answered = []
+    monkeypatch.setattr(pipeline, "answer", predict)
+    second = {**country_record(), "id": "country-comparison-2"}
+    questions, checksum = run.load_questions(write_questions(tmp_path / "questions.jsonl", country_record(), second))
+
+    failed, passed = run.evaluate(questions, checksum, "D", settings)
+
+    assert (failed["status"], failed["correct"]) == ("error", 0)
+    assert failed["message"] == "ConnectionError: Ollama is not running"
+    assert (passed["status"], passed["correct"]) == ("ok", 1)
+
+
 @pytest.mark.parametrize("kind", ["clarify", "unsupported"])
 def test_non_query_outcomes_are_scored_by_status(kind):
     question = run.Question("test", "Question", "", kind, False, None, {})

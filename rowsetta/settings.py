@@ -25,11 +25,12 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         defaults = cls()
+        # An empty value (e.g. `GEMINI_MODEL=` copied from .env.example) keeps the default.
         return cls(
-            db_path=Path(os.getenv("ROWSETTA_DB", defaults.db_path)),
-            backend=os.getenv("ROWSETTA_BACKEND", defaults.backend),
-            ollama_host=os.getenv("OLLAMA_HOST", defaults.ollama_host),
-            ollama_model=os.getenv("OLLAMA_MODEL", defaults.ollama_model),
-            gemini_model=os.getenv("GEMINI_MODEL", defaults.gemini_model),
+            db_path=Path(os.getenv("ROWSETTA_DB") or defaults.db_path),
+            backend=os.getenv("ROWSETTA_BACKEND") or defaults.backend,
+            ollama_host=os.getenv("OLLAMA_HOST") or defaults.ollama_host,
+            ollama_model=os.getenv("OLLAMA_MODEL") or defaults.ollama_model,
+            gemini_model=os.getenv("GEMINI_MODEL") or defaults.gemini_model,
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
         )

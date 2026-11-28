@@ -19,15 +19,22 @@ st.set_page_config(page_title="Rowsetta", layout="wide")
 st.title("Rowsetta")
 st.caption("Türkçe soru → doğrulanmış SQL → tablo ve grafik · UCI Online Retail (GBP)")
 
-question = st.text_input("Sorunuz", placeholder="Mayıs 2011'de Fransa ve Almanya'nın net satışını karşılaştır")
+# Streamlit reruns this script on every interaction, so the model is called only when
+# the form is submitted and the answer is kept in session state between reruns.
+with st.form("question_form"):
+    question = st.text_input("Sorunuz", placeholder="Mayıs 2011'de Fransa ve Almanya'nın net satışını karşılaştır")
+    submitted = st.form_submit_button("Sor")
 
-if question:
+if submitted and question.strip():
+    st.session_state.pop("answer", None)
     try:
-        result = answer(question, settings)
+        st.session_state["answer"] = answer(question, settings)
     except NotImplementedError as exc:
         st.warning(f"Henüz yazılmadı: {exc}")
         st.stop()
 
+result = st.session_state.get("answer")
+if result is not None:
     st.subheader("Durum")
     st.write(result.status)
     if result.message:
