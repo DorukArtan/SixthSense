@@ -184,7 +184,7 @@ A–D aynı çalıştırıcıyı ve SQL kontrolünü kullanır. B–D aynı yere
 | C | 8/8 | 2/2 | 7,4 sn | `eval/results/C_20261128T223003127385Z.csv` |
 | D | 8/8 | 2/2 | 7,3 sn | `eval/results/D_20261128T220918477045Z.csv` |
 
-Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
+Geliştirme seti 20 soruya çıkınca D: 20/20 (`eval/results/D_20261128T224536042995Z.csv`); prompt'ta örneği olmayan D011–D020 de 10/10. Sorular, prompt ve eşleştirme aynı kişi tarafından yazıldığı için bu sayı da iyimser; test setini başka biri yazmalı. Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
 
 ### Kaydedilecek ölçümler
 
