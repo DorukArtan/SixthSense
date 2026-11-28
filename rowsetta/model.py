@@ -6,14 +6,24 @@ OllamaBackend: local model through Ollama structured outputs, temperature 0.
 GeminiBackend: commercial alternative (method E); key from GEMINI_API_KEY.
 Both return a ModelResponse validated against MODEL_RESPONSE_SCHEMA plus a
 ModelCall record (latency, token counts when the backend reports them).
+Messages use the chat format [{"role": "system" | "user" | "assistant", "content": str}].
 """
 
 from __future__ import annotations
 
-from typing import Protocol
+import json
+from time import perf_counter
+from typing import Any, Protocol
 
 from rowsetta.settings import Settings
-from rowsetta.types import ModelCall, ModelResponse
+from rowsetta.types import MODEL_RESPONSE_SCHEMA, ModelCall, ModelResponse
+
+RESPONSE_KINDS = MODEL_RESPONSE_SCHEMA["properties"]["kind"]["enum"]
+METRICS = MODEL_RESPONSE_SCHEMA["properties"]["metric"]["enum"]
+
+
+class ModelOutputError(ValueError):
+    """The model answered, but not with a response that matches MODEL_RESPONSE_SCHEMA."""
 
 
 class ModelBackend(Protocol):
@@ -23,28 +33,108 @@ class ModelBackend(Protocol):
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]: ...
 
 
+def _optional_text(value: Any, field: str) -> str | None:
+    if value is not None and not isinstance(value, str):
+        raise ModelOutputError(f"{field} must be a string or null.")
+    return value
+
+
+def parse_response(text: str) -> ModelResponse:
+    """Validate the model's JSON text against MODEL_RESPONSE_SCHEMA."""
+    try:
+        data = json.loads(text)
+    except (TypeError, json.JSONDecodeError) as error:
+        raise ModelOutputError(f"The model did not return JSON: {error}") from error
+    if not isinstance(data, dict):
+        raise ModelOutputError("The model response must be a JSON object.")
+    expected = set(MODEL_RESPONSE_SCHEMA["required"])
+    if set(data) != expected:
+        raise ModelOutputError(f"The model response must have exactly the keys {', '.join(sorted(expected))}.")
+
+    kind, metric, params = data["kind"], data["metric"], data["params"]
+    sql = _optional_text(data["sql"], "sql")
+    message = _optional_text(data["message"], "message")
+    if kind not in RESPONSE_KINDS:
+        raise ModelOutputError(f"Unknown response kind {kind!r}.")
+    if metric not in METRICS:
+        raise ModelOutputError(f"Unknown metric {metric!r}.")
+    # bool is a subclass of int, but a JSON true/false is not a valid SQL parameter here.
+    if not isinstance(params, dict) or any(
+        not isinstance(key, str) or isinstance(value, bool) or not isinstance(value, (str, int))
+        for key, value in params.items()
+    ):
+        raise ModelOutputError("params must map names to strings or integers.")
+    if kind == "query" and not (sql and sql.strip()):
+        raise ModelOutputError("A query response needs SQL.")
+    if kind != "query" and not (message and message.strip()):
+        raise ModelOutputError(f"A {kind} response needs a message.")
+    return ModelResponse(kind=kind, sql=sql, params=params, metric=metric, message=message)
+
+
 class OllamaBackend:
     name = "ollama"
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, client: Any = None):
         self.model = settings.ollama_model
         self.host = settings.ollama_host
+        if client is None:
+            import ollama
+
+            client = ollama.Client(host=self.host, timeout=settings.model_timeout_s)
+        self.client = client
 
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]:
-        raise NotImplementedError("OllamaBackend.generate")
+        started = perf_counter()
+        reply = self.client.chat(
+            model=self.model, messages=messages, format=MODEL_RESPONSE_SCHEMA, options={"temperature": 0},
+        )
+        call = ModelCall(
+            self.name, self.model, latency_ms=(perf_counter() - started) * 1000,
+            input_tokens=reply.get("prompt_eval_count"), output_tokens=reply.get("eval_count"),
+        )
+        return parse_response(reply["message"]["content"]), call
 
 
 class GeminiBackend:
     name = "gemini"
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, client: Any = None):
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY is not set (see .env.example)")
         self.model = settings.gemini_model
         self.api_key = settings.gemini_api_key
+        if client is None:
+            from google import genai
+            from google.genai import types
+
+            timeout_ms = int(settings.model_timeout_s * 1000)
+            client = genai.Client(api_key=self.api_key, http_options=types.HttpOptions(timeout=timeout_ms))
+        self.client = client
 
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]:
-        raise NotImplementedError("GeminiBackend.generate")
+        from google.genai import types
+
+        system = "\n\n".join(message["content"] for message in messages if message["role"] == "system")
+        contents = [
+            types.Content(role="model" if message["role"] == "assistant" else "user", parts=[types.Part(text=message["content"])])
+            for message in messages
+            if message["role"] != "system"
+        ]
+        config = types.GenerateContentConfig(
+            system_instruction=system or None,
+            response_mime_type="application/json",
+            response_json_schema=MODEL_RESPONSE_SCHEMA,
+            temperature=0,
+        )
+        started = perf_counter()
+        reply = self.client.models.generate_content(model=self.model, contents=contents, config=config)
+        usage = getattr(reply, "usage_metadata", None)
+        call = ModelCall(
+            self.name, self.model, latency_ms=(perf_counter() - started) * 1000,
+            input_tokens=getattr(usage, "prompt_token_count", None),
+            output_tokens=getattr(usage, "candidates_token_count", None),
+        )
+        return parse_response(reply.text), call
 
 
 def make_backend(settings: Settings) -> ModelBackend:
