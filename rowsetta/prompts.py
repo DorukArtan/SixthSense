@@ -22,7 +22,7 @@ from pathlib import Path
 from rowsetta.linking import link, load_glossary
 from rowsetta.types import LinkedQuestion
 
-PROMPT_VERSION = "1.0"
+PROMPT_VERSION = "1.1"  # 1.1: the linked metric line carries its SQL expression
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "db" / "schema.sql"
@@ -30,6 +30,13 @@ GLOSSARY_PATH = ROOT / "config" / "glossary_tr.json"
 EXAMPLES_PATH = ROOT / "eval" / "dev_questions.jsonl"
 # Country filter, invoice count, product ranking, quarter + credit ranking.
 EXAMPLE_IDS = ("D001", "D002", "D005", "D007")
+METRIC_SQL = {
+    "net_sales": "SUM(net_u)",
+    "gross_sales": "SUM(gross_u)",
+    "credit": "SUM(credit_u)",
+    "sold_qty": "SUM(sold_qty)",
+    "invoice_count": "COUNT(DISTINCT CASE WHEN net_qty > 0 THEN invoice_no END)",
+}
 
 RULES = """You write one SQLite query that answers a Turkish sales question about the UCI Online Retail data (a UK online retailer, amounts in GBP). The data runs from {first} to {last}.
 
@@ -69,7 +76,7 @@ def _question_message(linked: LinkedQuestion, use_glossary: bool) -> str:
         return lines[0]
     hints = []
     if linked.metric:
-        hints.append(f"- metric: {linked.metric}")
+        hints.append(f"- metric: {linked.metric} = {METRIC_SQL[linked.metric]}")
     if linked.countries:
         hints.append("- country values: " + ", ".join(f"'{country}'" for country in linked.countries))
     if linked.period:

@@ -22,6 +22,12 @@ def test_glossary_methods_send_the_linked_values_and_examples():
     assert len(examples) >= 3
 
 
+def test_the_linked_metric_comes_with_its_sql():
+    # With the definition only in the system prompt, qwen2.5-coder still counted cancellation invoices (D002).
+    messages = build_messages(link(QUESTION, GLOSSARY))
+    assert "invoice_count = COUNT(DISTINCT CASE WHEN net_qty > 0 THEN invoice_no END)" in messages[-1]["content"]
+
+
 def test_a_question_is_never_its_own_example():
     messages = build_messages(link(QUESTION, GLOSSARY))
     assert sum(QUESTION in message["content"] for message in messages) == 1
