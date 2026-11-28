@@ -308,7 +308,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 8 | Arayüz | Nilsu Kına | ✅ Soru formu, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
 | 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
 
-Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ❌ (yukarıdaki 2, 3, 4 ve 6 numaralı bileşenler bekleniyor). 2 Aralık test seti ❌ (0/72 soru).
+Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ✅ (28 Kasım: demo MacBook'ta Streamlit'te Türkçe soru → SQL, GBP tablo ve grafik). 2 Aralık test seti ❌ (0/72 soru).
 
 Teslim kontrol listesinde tamamlanan madde yok. Kısmen yapılanlar:
 
@@ -359,7 +359,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 3 | ✅ `linking.py` ve sözlükte tam ülke listesi (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 29 Kasım |
 | 4 | ✅ `prompts.py`, `model.py`, `pipeline.py` (28 Kasım; geliştirme setinde D: 10/10 prompt 1.1 ile; örnekler aynı setten olduğu için iyimser) | Muhammed Said Tosun | 2, 3 | 30 Kasım |
 | 5 | ✅ `present.py` ve arayüzde grafik (28 Kasım'da yapıldı) | Muhammed Said Tosun (Nilsu Kına'nın yerine) | — | 30 Kasım |
-| 6 | İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
+| 6 | ✅ İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik (28 Kasım) | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
 | 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
 | 8 | Kalan 10 geliştirme sorusu | Duygu Özbek | — | 1 Aralık |
 | 9 | 72 soruluk test seti ve referans SQL'leri | Duygu Özbek | — | 2 Aralık |
