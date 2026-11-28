@@ -290,7 +290,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 8 | Arayüz | Nilsu Kına | 🟡 Soru formu, SQL, parametreler, tablo ve süre var; grafik yok |
 | 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
 
-Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ❌ (2, 3, 4 ve 6 bekleniyor). 2 Aralık test seti ❌ (0/72 soru).
+Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ❌ (yukarıdaki 2, 3, 4 ve 6 numaralı bileşenler bekleniyor). 2 Aralık test seti ❌ (0/72 soru).
 
 Teslim kontrol listesinde tamamlanan madde yok. Kısmen yapılanlar:
 
@@ -330,21 +330,35 @@ En kritik bileşenler (veri, LLM akışı, SQL güvenliği, değerlendirme çal�
 
 Kritik yol: gerçek veride test için Mehmet Doruk Artan'un aktarımı 28 Kasım'a, ilk uçtan uca akış için Muhammed Said Tosun'in `pipeline.py`'si 30 Kasım'a yetişmeli. O zamana kadar herkes `tests/fixtures/` içindeki sentetik veriyle çalışır.
 
-### Teslim işleri
+### Sıradaki işler (28 Kasım – 6 Aralık)
 
-Bileşen dışındaki işler (28 Kasım'da sahibi olmayanlar Mehmet Doruk Artan ve Muhammed Said Tosun'e verildi). Muhammed Said Tosun'in işleri kod dondurmadan sonraya konuldu, çünkü 30 Kasım'a kadar kritik yolda o var.
+Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi olmayan işler (17–21) Mehmet Doruk Artan ve Muhammed Said Tosun'e verildi; ekip kabul etti. Muhammed Said Tosun'in bu işleri kod dondurmadan sonraya konuldu, çünkü 30 Kasım'a kadar kritik yolda o var.
 
-| İş | Sahibi | Tarih |
-| --- | --- | --- |
-| Excel kaydı: takım, T6 ve her üyenin teknik bileşeni | Herkes | 30 Kasım 23.59 |
-| Excel ile süre ölçümü (R7) | Nilsu Kına | 3 Aralık |
-| Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 4 Aralık |
-| Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 4 Aralık |
-| Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 5 Aralık |
-| Rapor (9 başlık, en az bir hata örneği) ve literatür; her kaynak açılıp doğrulanır (R4) | Mehmet Doruk Artan | 6 Aralık |
-| Rol tablosu, Excel kaydıyla aynı (R9) | Mehmet Doruk Artan | 6 Aralık |
-| AI kullanımı (R10): herkes `docs/ai-usage.md`'deki kendi satırlarını tamamlar; rapor tablosu Mehmet Doruk Artan, slayt Muhammed Said Tosun | Herkes | 6 Aralık |
-| Teslim: rapor, sunum, video ve repo linki | Herkes, kendi hesabından | 6 Aralık 23.59 |
+| # | İş | Sahibi | Bağlı olduğu iş | Tarih |
+| --- | --- | --- | --- | --- |
+| 1 | İlk 10 geliştirme sorusu, SQL'leriyle | Duygu Özbek | — | 29 Kasım |
+| 2 | Model pilotu: 3 aday × 10 geliştirme sorusu (planı 27 Kasım'dı) | Muhammed Said Tosun | 1 | 29 Kasım |
+| 3 | `linking.py` ve sözlükte tam ülke listesi | Duygu Özbek | — | 29 Kasım |
+| 4 | `prompts.py`, `model.py`, `pipeline.py` | Muhammed Said Tosun | 2, 3 | 30 Kasım |
+| 5 | `present.py` ve arayüzde grafik | Nilsu Kına | — | 30 Kasım |
+| 6 | İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
+| 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
+| 8 | Kalan 10 geliştirme sorusu | Duygu Özbek | — | 1 Aralık |
+| 9 | 72 soruluk test seti ve referans SQL'leri | Duygu Özbek | — | 2 Aralık |
+| 10 | Referans SQL kontrolü; test seti dondurulur | Nilsu Kına | 9 | 2 Aralık |
+| 11 | B–E yöntemlerinin akıştaki ayarları | Muhammed Said Tosun | 4 | 2 Aralık |
+| 12 | Açıklama sorusunun cevabını `pipeline.answer`'a geri verecek parametre | Muhammed Said Tosun | 4 | 2 Aralık |
+| 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
+| 14 | Gemini API anahtarı; E'nin maliyet ve gizlilik kaydı | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
+| 15 | Excel ile süre ölçümü: 4–6 kişi, 5 görev (R7) | Nilsu Kına | 6 | 3 Aralık |
+| 16 | Rapor için en az bir yanlış cevap örneği ve nedeni | Mehmet Doruk Artan | 13 | 3 Aralık |
+| 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
+| 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
+| 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 13 | 5 Aralık |
+| 20 | Rapor (9 başlık) ve literatür; her kaynak açılıp doğrulanır (R4) | Mehmet Doruk Artan | 13, 15 | 6 Aralık |
+| 21 | Rol tablosu, Excel kaydıyla aynı (R9) | Mehmet Doruk Artan | 7 | 6 Aralık |
+| 22 | AI kullanımı (R10): herkes `docs/ai-usage.md`'deki kendi satırlarını tamamlar; rapor tablosu Mehmet Doruk Artan, slayt Muhammed Said Tosun | Herkes | — | 6 Aralık |
+| 23 | Teslim: rapor, sunum, video ve repo linki, her üye kendi hesabından | Herkes | 19, 20 | 6 Aralık 23.59 |
 
 ## Kaynaklar
 
