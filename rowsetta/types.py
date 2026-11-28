@@ -30,6 +30,7 @@ class LinkedQuestion:
     period: tuple[str, str] | None = None  # [start, end) as "YYYY-MM-DD HH:MM:SS"
     product_hints: list[str] = field(default_factory=list)  # stock codes or English names
     ambiguities: list[str] = field(default_factory=list)  # e.g. "metric", "period"
+    unsupported: list[str] = field(default_factory=list)  # missing data from the glossary, e.g. "stok seviyesi"
 
 
 @dataclass

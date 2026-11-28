@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "dataset_range": ["2010-12-01 00:00:00", "2011-12-10 00:00:00"],
   "metrics": {
     "net_sales": ["net satış", "ciro", "satış tutarı", "hasılat", "gelir"],
@@ -13,10 +13,46 @@
     "en iyi": ["sold_qty", "net_sales"]
   },
   "countries": {
+    "Avustralya": "Australia",
+    "Avusturya": "Austria",
+    "Bahreyn": "Bahrain",
+    "Belçika": "Belgium",
+    "Brezilya": "Brazil",
+    "Kanada": "Canada",
+    "Manş Adaları": "Channel Islands",
+    "Kıbrıs": "Cyprus",
+    "Çekya": "Czech Republic",
+    "Çek Cumhuriyeti": "Czech Republic",
+    "Danimarka": "Denmark",
+    "İrlanda": "EIRE",
+    "Avrupa Topluluğu": "European Community",
+    "Finlandiya": "Finland",
     "Fransa": "France",
     "Almanya": "Germany",
-    "İrlanda": "EIRE",
+    "Yunanistan": "Greece",
+    "Hong Kong": "Hong Kong",
+    "İzlanda": "Iceland",
+    "İsrail": "Israel",
+    "İtalya": "Italy",
+    "Japonya": "Japan",
+    "Lübnan": "Lebanon",
+    "Litvanya": "Lithuania",
+    "Malta": "Malta",
+    "Hollanda": "Netherlands",
+    "Norveç": "Norway",
+    "Polonya": "Poland",
+    "Portekiz": "Portugal",
     "Güney Afrika": "RSA",
+    "Suudi Arabistan": "Saudi Arabia",
+    "Singapur": "Singapore",
+    "İspanya": "Spain",
+    "İsveç": "Sweden",
+    "İsviçre": "Switzerland",
+    "ABD": "USA",
+    "Amerika": "USA",
+    "Amerika Birleşik Devletleri": "USA",
+    "Birleşik Arap Emirlikleri": "United Arab Emirates",
+    "BAE": "United Arab Emirates",
     "İngiltere": "United Kingdom",
     "Birleşik Krallık": "United Kingdom"
   },
@@ -24,11 +60,19 @@
     "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
     "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12
   },
+  "quarters": {
+    "ilk çeyrek": 1, "birinci çeyrek": 1, "1. çeyrek": 1,
+    "ikinci çeyrek": 2, "2. çeyrek": 2,
+    "üçüncü çeyrek": 3, "3. çeyrek": 3,
+    "dördüncü çeyrek": 4, "son çeyrek": 4, "4. çeyrek": 4
+  },
+  "relative_periods": ["geçen yıl", "bu yıl", "geçen ay", "bu ay", "geçen hafta", "bu hafta", "dün", "bugün"],
   "unsupported_topics": {
     "maliyet": "alış maliyeti",
     "kâr": "alış maliyeti",
     "kar marjı": "alış maliyeti",
     "stok": "stok seviyesi",
+    "envanter": "stok seviyesi",
     "müşteri": "müşteri kimliği (aktarılmıyor)"
   }
 }

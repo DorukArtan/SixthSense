@@ -299,7 +299,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | # | Bileşen | Sahibi | Durum |
 | --- | --- | --- | --- |
 | 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ Bitti ve testli; UCI'den 539.391 satır aktarıldı (27 Kasım kaydı) |
-| 2 | Sözlük ve eşleştirme | Duygu Özbek | ❌ `linking.link` yazılmadı; sözlükte 6 ülke var, "ilk çeyrek" ve "son 3 ay" gibi terimler yok |
+| 2 | Sözlük ve eşleştirme | Duygu Özbek | ✅ `linking.link` yazıldı ve testli (28 Kasım, Muhammed Said Tosun); sözlükte veri setindeki 37 ülkenin tamamı, çeyrekler ve göreli dönemler var |
 | 3 | Prompt oluşturma | Muhammed Said Tosun | ❌ Yazılmadı |
 | 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini gerçek API ile denenmedi |
 | 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
@@ -356,7 +356,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | --- | --- | --- | --- | --- |
 | 1 | ✅ İlk 10 geliştirme sorusu, SQL'leriyle | Muhammed Said Tosun | — | 29 Kasım |
 | 2 | ✅ Model pilotu: 3 aday × 10 geliştirme sorusu (28 Kasım'da yapıldı; Gemini Flash bekliyor) | Muhammed Said Tosun | 1 | 29 Kasım |
-| 3 | `linking.py` ve sözlükte tam ülke listesi | Duygu Özbek | — | 29 Kasım |
+| 3 | ✅ `linking.py` ve sözlükte tam ülke listesi (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 29 Kasım |
 | 4 | `prompts.py`, `model.py`, `pipeline.py` | Muhammed Said Tosun | 2, 3 | 30 Kasım |
 | 5 | `present.py` ve arayüzde grafik | Nilsu Kına | — | 30 Kasım |
 | 6 | İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
