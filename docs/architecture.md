@@ -304,8 +304,8 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini gerçek API ile denenmedi |
 | 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
 | 6 | Akış denetleyicisi | Muhammed Said Tosun | 🟡 Yazıldı ve testli: modelden önce açıklama/kapsam dışı, D ve E'de tek düzeltme hakkı; geliştirme setinde D: 10/10 (prompt 1.1, 28 Kasım) |
-| 7 | Sonuç sunumu | Nilsu Kına | 🟡 GBP çevirisi var; grafik seçimi ve gösterim satırları yazılmadı |
-| 8 | Arayüz | Nilsu Kına | 🟡 Soru formu, SQL, parametreler, tablo ve süre var; grafik yok |
+| 7 | Sonuç sunumu | Nilsu Kına | ✅ GBP gösterimi, grafik seçimi (tek satır → değer kartı, zaman → çizgi, kategori → çubuk) ve eksenler yazıldı ve testli (28 Kasım, Muhammed Said Tosun) |
+| 8 | Arayüz | Nilsu Kına | ✅ Soru formu, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
 | 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
 
 Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ❌ (yukarıdaki 2, 3, 4 ve 6 numaralı bileşenler bekleniyor). 2 Aralık test seti ❌ (0/72 soru).
@@ -358,7 +358,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 2 | ✅ Model pilotu: 3 aday × 10 geliştirme sorusu (28 Kasım'da yapıldı; Gemini Flash bekliyor) | Muhammed Said Tosun | 1 | 29 Kasım |
 | 3 | ✅ `linking.py` ve sözlükte tam ülke listesi (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 29 Kasım |
 | 4 | ✅ `prompts.py`, `model.py`, `pipeline.py` (28 Kasım; geliştirme setinde D: 10/10 prompt 1.1 ile; örnekler aynı setten olduğu için iyimser) | Muhammed Said Tosun | 2, 3 | 30 Kasım |
-| 5 | `present.py` ve arayüzde grafik | Nilsu Kına | — | 30 Kasım |
+| 5 | ✅ `present.py` ve arayüzde grafik (28 Kasım'da yapıldı) | Muhammed Said Tosun (Nilsu Kına'nın yerine) | — | 30 Kasım |
 | 6 | İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
 | 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
 | 8 | Kalan 10 geliştirme sorusu | Duygu Özbek | — | 1 Aralık |

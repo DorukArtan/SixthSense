@@ -22,7 +22,7 @@ from pathlib import Path
 from rowsetta.linking import link, load_glossary
 from rowsetta.types import LinkedQuestion
 
-PROMPT_VERSION = "1.1"  # 1.1: the linked metric line carries its SQL expression
+PROMPT_VERSION = "1.2"  # 1.1: the linked metric line carries its SQL expression; 1.2: money aliases keep _u
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "db" / "schema.sql"
@@ -46,7 +46,7 @@ Schema:
 Answer with JSON: kind, sql, params, metric, message.
 - kind "query": sql is one SELECT (or WITH ... SELECT) that reads only sales and products. Put every literal value in params and refer to it as :name in the SQL, one parameter per value (no lists). Param names have no ':' prefix.
 - Dates: invoice_at is text 'YYYY-MM-DD HH:MM:SS'. Use half-open ranges: invoice_at >= :start AND invoice_at < :end.
-- Money columns end in _u and hold integer units (1 GBP = 10,000). Return integer sums such as SUM(net_u); never convert to GBP.
+- Money columns end in _u and hold integer units (1 GBP = 10,000). Return integer sums such as SUM(net_u) AS net_sales_u; never convert to GBP, and keep the _u ending on every money column name so the app can show it in GBP.
 - Return only the columns the question asks for.
 - kind "clarify": the question is ambiguous. Ask one short Turkish question in message; sql is null.
 - kind "unsupported": the data has no such information (purchase cost, profit, stock levels, customers). Name the missing data in one Turkish sentence in message; sql is null."""

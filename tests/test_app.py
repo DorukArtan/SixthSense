@@ -9,6 +9,32 @@ APP = Path(__file__).resolve().parent.parent / "app.py"
 QUESTION = "Mayıs 2011'de Fransa ve Almanya'nın net satışını karşılaştır"
 
 
+def submit(monkeypatch, result):
+    monkeypatch.setattr(pipeline, "answer", lambda question, settings, *, method="D": result)
+    app = AppTest.from_file(str(APP)).run()
+    app.text_input[0].input(QUESTION)
+    app.button[0].click().run()
+    return app
+
+
+def test_a_single_total_is_shown_as_a_gbp_value_card(monkeypatch):
+    app = submit(monkeypatch, Answer(
+        "ok", QUESTION, sql="SELECT 1", columns=["net_sales_u"], rows=[(175270800,)], chart="value",
+    ))
+    assert [(metric.label, metric.value) for metric in app.metric] == [("net_sales (GBP)", "£17,527.08")]
+
+
+def test_a_ranking_is_drawn_as_a_chart_next_to_the_gbp_table(monkeypatch):
+    app = submit(monkeypatch, Answer(
+        "ok", QUESTION, sql="SELECT 1", columns=["country", "net_sales_u"],
+        rows=[("Germany", 255713500), ("France", 175270800)], chart="bar",
+    ))
+    assert len(app.get("vega_lite_chart")) == 1  # Altair charts
+    table = app.dataframe[0].value
+    assert list(table.columns) == ["country", "net_sales (GBP)"]
+    assert float(table["net_sales (GBP)"][0]) == 25571.35
+
+
 def test_model_runs_once_per_submitted_question(monkeypatch):
     calls = []
 

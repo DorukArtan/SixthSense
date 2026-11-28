@@ -6,14 +6,45 @@ Run: streamlit run app.py
 
 from __future__ import annotations
 
+from decimal import Decimal
+
+import altair as alt
+import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
 from rowsetta.pipeline import answer
+from rowsetta.present import chart_axes, to_display_rows
 from rowsetta.settings import Settings
+from rowsetta.types import QueryResult
 
 load_dotenv()
 settings = Settings.from_env()
+
+
+def is_number(value: object) -> bool:
+    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
+
+
+def formatted(label: str, value: object) -> str:
+    if label.endswith("(GBP)"):
+        return f"£{value:,.2f}"
+    return f"{value:,}" if isinstance(value, int) else f"{value:,.2f}"
+
+
+def draw_chart(kind: str, labels: list[str], rows: list[tuple]) -> None:
+    x, y, colour = chart_axes(labels, rows)
+    if x is None or y is None:
+        return
+    frame = pd.DataFrame([[float(v) if isinstance(v, Decimal) else v for v in row] for row in rows], columns=labels)
+    if kind == "bar":  # horizontal bars keep long product names readable; sort=None keeps the SQL order
+        chart = alt.Chart(frame).mark_bar().encode(y=alt.Y(x, type="nominal", sort=None), x=alt.X(y, type="quantitative"))
+    else:
+        encoding = {"x": alt.X(x, type="ordinal"), "y": alt.Y(y, type="quantitative")}
+        if colour:
+            encoding["color"] = alt.Color(colour, type="nominal")
+        chart = alt.Chart(frame).mark_line(point=True).encode(**encoding)
+    st.altair_chart(chart)
 
 st.set_page_config(page_title="Rowsetta", layout="wide")
 st.title("Rowsetta")
@@ -45,9 +76,17 @@ if result is not None:
         st.json(result.params)
     if result.columns:
         st.subheader("Sonuç")
-        st.dataframe([dict(zip(result.columns, row)) for row in result.rows])
+        labels, rows = to_display_rows(QueryResult(result.columns, result.rows, result.truncated, 0.0))
+        if result.chart == "value" and rows:
+            names = [str(value) for value in rows[0] if value is not None and not is_number(value)]
+            for label, value in zip(labels, rows[0]):
+                if is_number(value):
+                    st.metric(" · ".join([label, *names]), formatted(label, value))
+        elif result.chart in ("bar", "line"):
+            draw_chart(result.chart, labels, rows)
+        # A DataFrame keeps the column headers when there are no rows.
+        st.dataframe(pd.DataFrame(rows, columns=labels))
         if result.truncated:
             st.caption(f"İlk {settings.max_rows} satır gösteriliyor.")
-    # TODO(owner): chart rendering from result.chart (bar / line / value card)
     if result.timings_ms:
         st.caption(" · ".join(f"{k}: {v:.0f} ms" for k, v in result.timings_ms.items()))
