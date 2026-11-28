@@ -371,7 +371,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 5 | ✅ `present.py` ve arayüzde grafik (28 Kasım'da yapıldı) | Muhammed Said Tosun (Nilsu Kına'nın yerine) | — | 30 Kasım |
 | 6 | ✅ İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik (28 Kasım) | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
 | 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
-| 8 | Kalan 10 geliştirme sorusu | Duygu Özbek | — | 1 Aralık |
+| 8 | ✅ Kalan 10 geliştirme sorusu (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 1 Aralık |
 | 9 | 72 soruluk test seti ve referans SQL'leri | Duygu Özbek | — | 2 Aralık |
 | 10 | Referans SQL kontrolü; test seti dondurulur | Nilsu Kına | 9 | 2 Aralık |
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
