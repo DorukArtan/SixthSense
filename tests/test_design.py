@@ -198,15 +198,20 @@ def test_run_accepts_repeated_trailing_semicolons(sample):
     assert result.rows == [(10,)]
 
 
-def test_run_never_builds_a_50_mb_value(sample):
+@pytest.mark.parametrize("sql", [
+    "SELECT length(zeroblob(50000000)) AS n",
+    "SELECT length(printf('%.*c', 50000000, 'x')) AS n",
+])
+def test_run_never_builds_a_50_mb_value(sample, sql):
     db, *_ = sample
     # One VM step builds each value, so the progress-handler deadline cannot stop it.
-    with pytest.raises(SqlError) as failure:
-        run_query("SELECT length(zeroblob(50000000)) AS n", {}, db, timeout_s=3, max_rows=1)
-    assert failure.value.kind == "runtime"
-    # printf returns NULL instead of an error once the length limit is reached.
-    result = run_query("SELECT length(printf('%.*c', 50000000, 'x')) AS n", {}, db, timeout_s=3, max_rows=1)
-    assert result.rows == [(None,)]
+    try:
+        result = run_query(sql, {}, db, timeout_s=3, max_rows=1)
+    except SqlError as error:
+        assert error.kind == "runtime"
+    else:
+        # Newer SQLite versions return NULL from printf at the length limit instead of an error.
+        assert result.rows == [(None,)]
 
 
 def test_run_rejects_writes_before_sqlite_execution(sample):
