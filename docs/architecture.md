@@ -190,6 +190,24 @@ A–D aynı çalıştırıcıyı ve SQL kontrolünü kullanır. B–D aynı yere
 
 27 Kasım'da 10 geliştirme sorusuyla üç aday denenir: `qwen2.5-coder:7b` (GPT'nin seçimi), Qwen3 8B sınıfı daha yeni bir genel model ve Gemini Flash. Demo bilgisayarında en iyi doğruluk/süre dengesini veren yerel model D'nin modeli olur.
 
+**Sonuç (28 Kasım, demo MacBook'u).** `python eval/pilot.py` ile 10 geliştirme sorusu (8 SQL, 1 belirsiz, 1 kapsam dışı), her modele aynı sıfır örnekli prompt ve tek deneme (düzeltme hakkı yok). Sonuç dosyaları: `eval/results/pilot_20261128T182022Z.csv` (Gemma, düşünme açık) ve `eval/results/pilot_20261128T205619Z.csv` (diğerleri).
+
+| Model | Düşünme | SQL doğru | Açıklama / kapsam dışı | Medyan model süresi |
+| --- | --- | --- | --- | --- |
+| `qwen2.5-coder:7b-instruct-q4_K_M` | — | 6/8 | 0/2 | 5,6 sn |
+| `gemma4:e4b` | açık | 7/8 | 0/2 | 23,4 sn |
+| `gemma4:e4b` | kapalı | 4/8 | 1/2 | 3,9 sn |
+| `qwen3:8b` | kapalı | 2/8 | 1/2 | 8,5 sn |
+
+**Karar:** D yöntemi `qwen2.5-coder:7b-instruct-q4_K_M` ile çalışır: hızlı modeller içinde en doğrusu ve hataları büyük ölçüde eşleştirme ve düzeltme hakkıyla kapatılabilecek türden. Gemma düşünme açıkken daha doğru ama soru başına ~23 sn sürüyor. 8 soru küçük bir örnek; 1–2 soruluk farklar tesadüf olabilir. Gemini Flash henüz denenmedi (API anahtarı bekleniyor).
+
+Ortak hatalar ve çözüldükleri yer:
+
+- "9 Aralık" tüm Aralık olarak okundu; "Ireland" yazıldı ("EIRE" olmalı) → `linking.py` tarihi ve ülkeyi çözüp modele verir.
+- Belirsiz ("en iyi") ve kapsam dışı ("stoğu") sorulara SQL yazıldı → `linking.py` bunları modele gitmeden yakalar; "stok → stoğu" gibi k/ğ yumuşamasına dikkat.
+- Fatura sayısına iptal faturaları da katıldı (üç modelde de) → ekip kararı: iptaller sayılmayacaksa prompt bunu açıkça söyler.
+- `qwen3:8b` düşünme açıkken 60 sn süre sınırını aştı ve parametre adlarını `:start` diye yazdı → istemci artık `think=False` gönderiyor ve baştaki `:`, `@`, `$` işaretini siliyor.
+
 ## Repo yapısı ve çalışma düzeni
 
 ```
@@ -283,7 +301,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ Bitti ve testli; UCI'den 539.391 satır aktarıldı (27 Kasım kaydı) |
 | 2 | Sözlük ve eşleştirme | Duygu Özbek | ❌ `linking.link` yazılmadı; sözlükte 6 ülke var, "ilk çeyrek" ve "son 3 ay" gibi terimler yok |
 | 3 | Prompt oluşturma | Muhammed Said Tosun | ❌ Yazılmadı |
-| 4 | Model istemcisi | Muhammed Said Tosun | ❌ Ollama ve Gemini çağrıları yazılmadı; 27 Kasım model pilotu kayıtlı değil |
+| 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini gerçek API ile denenmedi |
 | 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
 | 6 | Akış denetleyicisi | Muhammed Said Tosun | ❌ Yazılmadı |
 | 7 | Sonuç sunumu | Nilsu Kına | 🟡 GBP çevirisi var; grafik seçimi ve gösterim satırları yazılmadı |
@@ -336,8 +354,8 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 
 | # | İş | Sahibi | Bağlı olduğu iş | Tarih |
 | --- | --- | --- | --- | --- |
-| 1 | İlk 10 geliştirme sorusu, SQL'leriyle | Muhammed Said Tosun | — | 29 Kasım |
-| 2 | Model pilotu: 3 aday × 10 geliştirme sorusu (planı 27 Kasım'dı) | Muhammed Said Tosun | 1 | 29 Kasım |
+| 1 | ✅ İlk 10 geliştirme sorusu, SQL'leriyle | Muhammed Said Tosun | — | 29 Kasım |
+| 2 | ✅ Model pilotu: 3 aday × 10 geliştirme sorusu (28 Kasım'da yapıldı; Gemini Flash bekliyor) | Muhammed Said Tosun | 1 | 29 Kasım |
 | 3 | `linking.py` ve sözlükte tam ülke listesi | Duygu Özbek | — | 29 Kasım |
 | 4 | `prompts.py`, `model.py`, `pipeline.py` | Muhammed Said Tosun | 2, 3 | 30 Kasım |
 | 5 | `present.py` ve arayüzde grafik | Nilsu Kına | — | 30 Kasım |

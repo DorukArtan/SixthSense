@@ -15,7 +15,7 @@ class Settings:
     glossary_path: Path = ROOT / "config" / "glossary_tr.json"
     backend: str = "ollama"  # "ollama" (method D) or "gemini" (method E)
     ollama_host: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen2.5-coder:7b-instruct-q4_K_M"  # replaced after the 27 Nov pilot
+    ollama_model: str = "qwen2.5-coder:7b-instruct-q4_K_M"  # chosen in the 28 Nov pilot (docs/architecture.md)
     gemini_model: str = "gemini-flash-latest"  # copy the exact model id from AI Studio
     gemini_api_key: str | None = None
     sql_timeout_s: float = 3.0
