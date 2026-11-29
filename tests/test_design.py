@@ -119,6 +119,16 @@ def test_month_boundary_membership(sample):
     assert rows == [(1,), (5,)]
 
 
+def test_sold_quantity_subtracts_cancellations(sample):
+    # France, May 2011: 10 mugs sold and 2 cancelled (C1001) -> 8. A fully cancelled order must not top a ranking.
+    db, *_ = sample
+    sold = db.execute(
+        "SELECT SUM(sold_qty) FROM sales WHERE country = 'France' AND stock_code = 'A001' "
+        "AND invoice_at >= '2011-05-01' AND invoice_at < '2011-06-01'"
+    ).fetchone()
+    assert sold == (8,)
+
+
 def test_product_label_and_join_cardinality(sample):
     db, *_ = sample
     label = db.execute("SELECT product_name FROM products WHERE stock_code = 'A001'").fetchone()

@@ -18,7 +18,8 @@ CREATE TABLE sales (
     stock_code TEXT NOT NULL REFERENCES products(stock_code),
     net_qty INTEGER NOT NULL CHECK (typeof(net_qty) = 'integer' AND net_qty <> 0),
     unit_price_u INTEGER NOT NULL CHECK (typeof(unit_price_u) = 'integer' AND unit_price_u > 0),
-    sold_qty INTEGER GENERATED ALWAYS AS (max(net_qty, 0)) VIRTUAL,
+    -- Net units: cancellations are subtracted (29 Nov decision), so a fully cancelled order sells 0.
+    sold_qty INTEGER GENERATED ALWAYS AS (net_qty) VIRTUAL,
     gross_u INTEGER GENERATED ALWAYS AS (max(net_qty, 0) * unit_price_u) VIRTUAL,
     credit_u INTEGER GENERATED ALWAYS AS (max(-net_qty, 0) * unit_price_u) VIRTUAL,
     net_u INTEGER GENERATED ALWAYS AS (net_qty * unit_price_u) VIRTUAL

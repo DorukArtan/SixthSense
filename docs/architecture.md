@@ -117,7 +117,7 @@ GPT paketindeki iki tablolu şema korunuyor; tek ekleme ürün olmayan kodları 
 ### Bilinen veri tuzakları (test sorusu olarak da kullanılır)
 
 - Aynı gün iptal edilen çok büyük siparişler var (±80.995 adet): brüt satışı şişirir, net satışı etkilemez.
-- "Satılan adet" (`sold_qty`) iptalleri düşmez, sadece pozitif satırları toplar. Bu yüzden 2011'in en çok satılan ürünü, tamamı 12 dakika sonra iptal edilen 80.995 adetlik PAPER CRAFT, LITTLE BIRDIE görünür (test sorusu T022). 29 Kasım kararı: tanım değişmedi, raporda bilinen tuzak olarak belirtilir.
+- "Satılan adet" (`sold_qty`) iptalleri düşer: net adettir (29 Kasım kararı, aktarım kuralı 0.2, prompt 1.3). Eski tanımla (sadece pozitif satırlar) tamamı 12 dakika sonra iptal edilen 80.995 adetlik PAPER CRAFT, LITTLE BIRDIE 2011'in ve Aralık 2011'in en çok satan ürünü görünüyordu. Test seti dosyası değişmedi (SHA-256 aynı) ama adet sorularının referans sonuçları değişti; karar test seti hiç çalıştırılmadan verildi. Geliştirme setindeki D sonuçları eski tanımla alındı, yeniden çalıştırılmalı.
 - POST, DOT, M gibi kodlar ürün sıralamasında üst sıralara çıkabilir; `is_product = 1` filtresi bunu önler.
 - Aynı faturada tekrar eden satırlar ayrı satır olarak kalır (bilinçli karar, raporda belirtilir).
 

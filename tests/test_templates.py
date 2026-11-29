@@ -40,7 +40,8 @@ def template_settings(tmp_path_factory):
         ),
         (
             "Mayıs 2011'de satılan adet bakımından ilk 1 ürün hangisi?",
-            ["stock_code", "product_name", "sold_qty"], [("A001", "Ceramic mug", 18)], "bar",
+            # May A001 lines: 10 - 2 (C1001) + 6 + 2 = 16; sold_qty is net of cancellations.
+            ["stock_code", "product_name", "sold_qty"], [("A001", "Ceramic mug", 16)], "bar",
         ),
         (
             "Mayıs 2011'de stok kodu A001 olan ürünün brüt satış tutarı ne kadar?",

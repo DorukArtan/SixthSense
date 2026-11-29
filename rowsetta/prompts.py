@@ -22,7 +22,7 @@ from pathlib import Path
 from rowsetta.linking import link, load_glossary
 from rowsetta.types import LinkedQuestion
 
-PROMPT_VERSION = "1.2"  # 1.1: the linked metric line carries its SQL expression; 1.2: money aliases keep _u
+PROMPT_VERSION = "1.3"  # 1.1: metric line carries its SQL; 1.2: money aliases keep _u; 1.3: sold_qty is net
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "db" / "schema.sql"
@@ -54,7 +54,7 @@ Answer with JSON: kind, sql, params, metric, message.
 DEFINITIONS = """
 
 Metric definitions (set metric to the one you use):
-- net_sales = SUM(net_u); gross_sales = SUM(gross_u); credit (returns and cancellations) = SUM(credit_u); sold_qty = SUM(sold_qty).
+- net_sales = SUM(net_u); gross_sales = SUM(gross_u); credit (returns and cancellations) = SUM(credit_u); sold_qty = SUM(sold_qty), units sold net of cancellations.
 - invoice_count = COUNT(DISTINCT CASE WHEN net_qty > 0 THEN invoice_no END). Cancellation invoices are not counted.
 - Product questions join products ON sales.stock_code = products.stock_code, keep products.is_product = 1 and return stock_code, product_name and the metric.
 - Months are SUBSTR(invoice_at, 1, 7) AS month.
