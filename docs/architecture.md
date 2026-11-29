@@ -318,7 +318,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 8 | Arayüz | Nilsu Kına | ✅ Soru formu, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
 | 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
 
-Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ✅ (28 Kasım: demo MacBook'ta Streamlit'te Türkçe soru → SQL, GBP tablo ve grafik). 2 Aralık test seti ❌ (0/72 soru).
+Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ✅ (28 Kasım: demo MacBook'ta Streamlit'te Türkçe soru → SQL, GBP tablo ve grafik). 2 Aralık test seti 🟡 (72 soru ve referans SQL'ler 28 Kasım'da yazıldı; Nilsu Kına'nın kontrolü bekleniyor).
 
 Teslim kontrol listesinde tamamlanan madde yok. Kısmen yapılanlar:
 
@@ -372,7 +372,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 6 | ✅ İlk uçtan uca akış: gerçek veride bir Türkçe soru → SQL, tablo, grafik (28 Kasım) | Muhammed Said Tosun, Nilsu Kına | 4, 5 | 30 Kasım |
 | 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
 | 8 | ✅ Kalan 10 geliştirme sorusu (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 1 Aralık |
-| 9 | 72 soruluk test seti ve referans SQL'leri | Duygu Özbek | — | 2 Aralık |
+| 9 | ✅ 72 soruluk test seti ve referans SQL'leri (28 Kasım; Claude ile taslak, sistemde çalıştırılmadı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 2 Aralık |
 | 10 | Referans SQL kontrolü; test seti dondurulur | Nilsu Kına | 9 | 2 Aralık |
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
 | 12 | Açıklama sorusunun cevabını `pipeline.answer`'a geri verecek parametre | Muhammed Said Tosun | 4 | 2 Aralık |

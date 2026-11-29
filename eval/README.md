@@ -1,6 +1,6 @@
 # Evaluation
 
-Owners: runner and method A templates — Mehmet Doruk Artan; test set (`questions.jsonl`, `dev_questions.jsonl`) — written by Duygu Özbek, gold SQL checked by Nilsu Kına.
+Owners: runner and method A templates — Mehmet Doruk Artan; question sets (`questions.jsonl`, `dev_questions.jsonl`) — drafted by Muhammed Said Tosun with Claude on 28 November (in place of Duygu Özbek), gold SQL checked by Nilsu Kına. The test questions were never run through linking, the prompt or a model before freezing.
 
 - `dev_questions.jsonl` — about 20 development questions. Prompts and the glossary are tuned only on these.
 - `questions.jsonl` — frozen test set (2 December): 60 answerable + 6 ambiguous + 6 unsupported. Never used in prompts.
