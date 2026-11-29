@@ -187,6 +187,29 @@ A–D aynı çalıştırıcıyı ve SQL kontrolünü kullanır. B–D aynı yere
 
 Prompt 1.4 ile (29 Kasım, "satılan adet" net) geliştirme setinde D: 20/20 ve E (`gemini-3.5-flash-lite`): 20/20. Geliştirme seti 20 soruya çıkınca D: 20/20 (`eval/results/D_20261128T224536042995Z.csv`); prompt'ta örneği olmayan D011–D020 de 10/10. Sorular, prompt ve eşleştirme aynı kişi tarafından yazıldığı için bu sayı da iyimser; test setini başka biri yazmalı. Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
 
+### Test seti sonuçları (resmi, 29 Kasım)
+
+Dondurulmuş test seti (SHA-256 `3806e5b10d5f…`), demo MacBook, prompt 1.4, aktarım kuralı 0.2, tek çalıştırma. Tablo `python eval/summarize.py` çıktısıdır; dosyalar `eval/results/{A,B,C,D,E}_20261129T13…–14…Z.csv`.
+
+| Yöntem | Doğruluk (60) | İlk deneme | Açıklama (6) | Kapsam dışı (6) | Düzeltilen | Medyan / p95 sn | Girdi / çıktı token |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A · Şablon | 17 (%28,3) | 17 | 0 | 0 | — | 0,0 / 0,0 | — |
+| B · Doğrudan LLM | 24 (%40,0) | 24 | 0 | 3 | 0 | 6,7 / 8,4 | 48.026 / 9.976 |
+| C · LLM + sözlük | 54 (%90,0) | 54 | 5 | 5 | 0 | 6,6 / 9,1 | 121.518 / 8.041 |
+| D · Rowsetta (yerel, `qwen2.5-coder:7b`) | 54 (%90,0) | 54 | 5 | 5 | 0 | 6,4 / 8,3 | 121.518 / 8.041 |
+| E · Rowsetta (`gemini-3.5-flash-lite`, ücretsiz katman) | 59 (%98,3) | 59 | 6 | 6 | 0 | 4,4 / 4,8 | 130.405 / 9.628 |
+
+Kategoriye göre doğruluk (filtre / sıralama / zaman-iade, her biri 20): A 7/8/2, B 11/4/9, C 19/20/15, D 19/20/15, E 20/20/19. E'nin süresi ücretsiz katmanın 4,5 sn bekleme aralığını içermez. E için maliyet 0 (faturalama hesabı yok); gönderilen veri ücretsiz katmanda Google ürünlerinde kullanılabilir.
+
+**Hata analizi (D).** Sekiz yanlışın hiçbiri SQL hatası değil; hepsi çalışan ama soruya uymayan sorgular. Bu yüzden düzeltme hakkı hiç tetiklenmedi ve C ile D aynı sonucu verdi.
+
+- Eşleştirme yanlış ipucu verdi (4): T005 ve T053 "ilk / ikinci yarı" sözlükte yok, ipucu tüm 2011 oldu ve model ona uydu; T057 iki günlü aralık ("1 Aralık'tan 7 Aralık'a") tüm Aralık oldu; T069 "müşterilerimiz" eki tanınmadı, kapsam dışı yerine açıklama istendi.
+- Model gruplamayı yanlış yaptı (3): T048 ülke sütununu atladı; T049 "günlük" için gün yerine saniyeli zaman damgasıyla grupladı (200 satırı aştı); T054 iki Aralık yerine Aralık 2010 – Aralık 2011 arasındaki 13 ayı listeledi.
+- Belirsizlik fark edilmedi (1): T066 "en popüler" sözlükte yok; model açıklama istemeden adete göre cevapladı.
+- E'nin tek yanlışı T054: Gemini hangi tarih aralıklarının kastedildiğini sordu.
+
+Rapordaki hata örneği (başlık 7) için öneri: T005. Eşleştirme "2011'in ilk yarısı" için yanlış bir dönem ipucu (tüm 2011) verdi; model ipucuna güvenip Ocak–Aralık fatura sayısını döndürdü. Bu sonuçlardan sonra prompt veya sözlükte yapılan bir değişiklik bu tabloyu değiştirmez; sonraki sayılar "dondurma sonrası" diye ayrı raporlanır.
+
 ### Kaydedilecek ölçümler
 
 - **Doğruluk:** ilk deneme ve düzeltme sonrası execution accuracy; sıralı sorularda sıra da kontrol edilir. Tutarlar yuvarlanmadan önce karşılaştırılır.
@@ -377,10 +400,10 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 10 | ✅ Referans SQL kontrolü ve dondurma (29 Kasım: 60 cevap ham Excel'den pandas ile bağımsız yeniden hesaplandı, 4 soru düzeltildi; SHA-256 `3806e5b10d5ff574…`, `tests/test_question_sets.py` korur) | Muhammed Said Tosun (Nilsu Kına'nın yerine, Claude ile) | 9 | 2 Aralık |
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
 | 12 | ✅ Açıklama sorusunun cevabını akışa geri verme (29 Kasım): belirsiz ölçüde [Satılan adet] [Net satış tutarı], yılsız Aralık / 4. çeyrekte [2010] [2011] düğmeleri; `pipeline.answer(..., choices=...)`, `LinkedQuestion.options`, `Answer.options` | Muhammed Said Tosun | 4 | 2 Aralık |
-| 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
+| 13 | ✅ A–E değerlendirmeleri ve sonuç tabloları (29 Kasım; "Test seti sonuçları" bölümü) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 10, 11 | 3 Aralık |
 | 14 | ✅ Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; geliştirme setinde E: 20/20 (prompt 1.4) | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
 | 15 | Excel ile süre ölçümü: 4–6 kişi, 5 görev (R7) | Nilsu Kına | 6 | 3 Aralık |
-| 16 | Rapor için en az bir yanlış cevap örneği ve nedeni | Mehmet Doruk Artan | 13 | 3 Aralık |
+| 16 | ✅ Rapor için yanlış cevap örneği ve nedeni (29 Kasım; hata analizi, önerilen örnek T005) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 13 | 3 Aralık |
 | 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
 | 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 13 | 5 Aralık |
