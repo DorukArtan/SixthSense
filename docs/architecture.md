@@ -185,7 +185,7 @@ A–D aynı çalıştırıcıyı ve SQL kontrolünü kullanır. B–D aynı yere
 | C | 8/8 | 2/2 | 7,4 sn | `eval/results/C_20261128T223003127385Z.csv` |
 | D | 8/8 | 2/2 | 7,3 sn | `eval/results/D_20261128T220918477045Z.csv` |
 
-Geliştirme seti 20 soruya çıkınca D: 20/20 (`eval/results/D_20261128T224536042995Z.csv`); prompt'ta örneği olmayan D011–D020 de 10/10. Sorular, prompt ve eşleştirme aynı kişi tarafından yazıldığı için bu sayı da iyimser; test setini başka biri yazmalı. Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
+Prompt 1.4 ile (29 Kasım, "satılan adet" net) geliştirme setinde D: 20/20 ve E (`gemini-3.5-flash-lite`): 20/20. Geliştirme seti 20 soruya çıkınca D: 20/20 (`eval/results/D_20261128T224536042995Z.csv`); prompt'ta örneği olmayan D011–D020 de 10/10. Sorular, prompt ve eşleştirme aynı kişi tarafından yazıldığı için bu sayı da iyimser; test setini başka biri yazmalı. Kazancın tamamı B → C adımından (Türkçe eşleştirme ve ölçü tanımları) geliyor. D bu 10 soruda düzeltme hakkını hiç kullanmadı; etkisi test setinde ölçülecek. A ve E henüz çalıştırılmadı.
 
 ### Kaydedilecek ölçümler
 
@@ -312,7 +312,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ Bitti ve testli; UCI'den 539.391 satır aktarıldı (27 Kasım kaydı) |
 | 2 | Sözlük ve eşleştirme | Duygu Özbek | ✅ `linking.link` yazıldı ve testli (28 Kasım, Muhammed Said Tosun); sözlükte veri setindeki 37 ülkenin tamamı, çeyrekler ve göreli dönemler var |
 | 3 | Prompt oluşturma | Muhammed Said Tosun | 🟡 Yazıldı ve testli (B: şema; C/D/E: + ölçü tanımları, eşleşen değerler, 4 geliştirme örneği); geliştirme setinde D: 9/10 (prompt 1.0), 10/10 (prompt 1.1, 28 Kasım) |
-| 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini ücretsiz katman için ayarlandı (`gemini-3.5-flash-lite`), gerçek API ile denenmedi |
+| 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini ücretsiz katmanda çalışıyor (`gemini-3.5-flash-lite`, geliştirme setinde E: 20/20) |
 | 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
 | 6 | Akış denetleyicisi | Muhammed Said Tosun | 🟡 Yazıldı ve testli: modelden önce açıklama/kapsam dışı, D ve E'de tek düzeltme hakkı; geliştirme setinde D: 10/10 (prompt 1.1, 28 Kasım) |
 | 7 | Sonuç sunumu | Nilsu Kına | ✅ GBP gösterimi, grafik seçimi (tek satır → değer kartı, zaman → çizgi, kategori → çubuk) ve eksenler yazıldı ve testli (28 Kasım, Muhammed Said Tosun) |
@@ -378,7 +378,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
 | 12 | ✅ Açıklama sorusunun cevabını akışa geri verme (29 Kasım): belirsiz ölçüde [Satılan adet] [Net satış tutarı], yılsız Aralık / 4. çeyrekte [2010] [2011] düğmeleri; `pipeline.answer(..., choices=...)`, `LinkedQuestion.options`, `Answer.options` | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
-| 14 | 🟡 Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; gerçek API ile henüz çalıştırılmadı | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
+| 14 | ✅ Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; geliştirme setinde E: 20/20 (prompt 1.4) | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
 | 15 | Excel ile süre ölçümü: 4–6 kişi, 5 görev (R7) | Nilsu Kına | 6 | 3 Aralık |
 | 16 | Rapor için en az bir yanlış cevap örneği ve nedeni | Mehmet Doruk Artan | 13 | 3 Aralık |
 | 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
