@@ -111,7 +111,7 @@ GPT paketindeki iki tablolu şema korunuyor; tek ekleme ürün olmayan kodları 
 
 - **Ülkeler:** İngilizce kayıtlı. "Fransa → France", "İrlanda → EIRE", "Güney Afrika → RSA", "İngiltere / Birleşik Krallık → United Kingdom". Tam liste aktarımdan sonra `SELECT DISTINCT country` ile çıkarılır.
 - **Ölçüler:** "ciro, satış tutarı, hasılat → net_sales", "kaç adet, satılan adet → sold_qty", "kaç fatura, sipariş sayısı → invoice_count", "iade, iptal → credit".
-- **Tarihler:** Türkçe ay adları ve ekleri ("Mayıs'ta", "mart ayında"), "ilk çeyrek", "son 3 ay". Yıl verilmezse veri aralığına bakılır: Aralık dışındaki aylar sadece 2011'de var, sadece Aralık için yıl sorulur.
+- **Tarihler:** Türkçe ay adları ve ekleri ("Mayıs'ta", "mart ayında"), "ilk çeyrek", "son 3 ay". Yıl verilmezse veri aralığına bakılır: Aralık dışındaki aylar sadece 2011'de var, sadece Aralık için yıl sorulur. Tanımlar (`linking.py`): "9 Aralık 2011" o gün; "ilk çeyrek" Ocak–Mart; "son 3 ay" verinin son takvim ayı dahil son üç takvim ayı (Ekim–Aralık 2011, Aralık 9'unda biter); "geçen yıl", "bu ay" gibi göreli ifadeler ve yılsız Aralık / dördüncü çeyrek belirsizdir.
 - **Ürünler:** Ürün adları İngilizce. Ürünle ilgili test soruları ürün koduyla ya da İngilizce adıyla sorulur.
 
 ### Bilinen veri tuzakları (test sorusu olarak da kullanılır)
@@ -373,7 +373,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 7 | Excel kaydı: takım, T6 ve her üyenin teknik bileşeni, Status "Complete" | Herkes | — | 30 Kasım 23.59 |
 | 8 | ✅ Kalan 10 geliştirme sorusu (28 Kasım'da yapıldı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 1 Aralık |
 | 9 | ✅ 72 soruluk test seti ve referans SQL'leri (28 Kasım; Claude ile taslak, sistemde çalıştırılmadı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 2 Aralık |
-| 10 | Referans SQL kontrolü; test seti dondurulur | Nilsu Kına | 9 | 2 Aralık |
+| 10 | 🟡 Referans SQL kontrolü ✅ (28 Kasım: 60 cevap ham Excel'den pandas ile bağımsız yeniden hesaplandı, 4 soru düzeltildi); dondurma "satılan adet" kararını bekliyor | Muhammed Said Tosun (Nilsu Kına'nın yerine, Claude ile) | 9 | 2 Aralık |
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
 | 12 | Açıklama sorusunun cevabını `pipeline.answer`'a geri verecek parametre | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
