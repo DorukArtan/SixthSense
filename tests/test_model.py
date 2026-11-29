@@ -132,3 +132,81 @@ def test_gemini_backend_maps_roles_and_requests_json_output():
 def test_gemini_backend_requires_an_api_key():
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         GeminiBackend(Settings(gemini_api_key=None), client=FakeGemini("{}"))
+
+
+class FakeClock:
+    """time.monotonic and time.sleep that only move when the code sleeps or a call takes time."""
+
+    def __init__(self):
+        self.now = 1000.0
+        self.sleeps = []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(round(seconds, 3))
+        self.now += seconds
+
+
+class RateLimited(Exception):
+    code = 429  # google.genai.errors.ClientError carries the HTTP status as .code
+
+
+class ScriptedGemini(FakeGemini):
+    def __init__(self, text, failures=(), call_seconds=0.0, clock=None):
+        super().__init__(text)
+        self.failures, self.call_seconds, self.clock = list(failures), call_seconds, clock
+
+    def generate_content(self, **kwargs):
+        self.clock.now += self.call_seconds
+        if self.failures:
+            self.calls.append(kwargs)
+            raise self.failures.pop(0)
+        return super().generate_content(**kwargs)
+
+
+def gemini(client, clock):
+    return GeminiBackend(
+        Settings(gemini_api_key="test-key", gemini_model="gemini-test"), client=client,
+        sleep=clock.sleep, clock=clock.monotonic,
+    )
+
+
+def test_gemini_backend_spaces_calls_for_the_free_tier_minute_limit():
+    clock = FakeClock()
+    backend = gemini(ScriptedGemini(json.dumps(QUERY), call_seconds=1.0, clock=clock), clock)
+
+    backend.generate(MESSAGES)
+    backend.generate(MESSAGES)
+
+    # 15 requests per minute: at least 4.5 s from one call's start to the next; the call itself took 1 s.
+    assert clock.sleeps == [3.5]
+
+
+def test_gemini_backend_retries_a_rate_limit_and_reports_only_the_successful_call_time():
+    clock = FakeClock()
+    client = ScriptedGemini(json.dumps(QUERY), failures=[RateLimited(), RateLimited()], call_seconds=2.0, clock=clock)
+
+    response, call = gemini(client, clock).generate(MESSAGES)
+
+    assert response.sql == QUERY["sql"]
+    assert clock.sleeps == [10, 20]
+    assert len(client.calls) == 3
+    assert call.latency_ms == pytest.approx(2000.0)
+
+
+def test_gemini_backend_gives_up_after_three_retries():
+    clock = FakeClock()
+    client = ScriptedGemini(json.dumps(QUERY), failures=[RateLimited()] * 4, clock=clock)
+    with pytest.raises(RateLimited):
+        gemini(client, clock).generate(MESSAGES)
+    assert clock.sleeps == [10, 20, 40]
+
+
+def test_gemini_backend_does_not_retry_other_errors():
+    clock = FakeClock()
+    client = ScriptedGemini(json.dumps(QUERY), failures=[ValueError("bad schema")], clock=clock)
+    with pytest.raises(ValueError):
+        gemini(client, clock).generate(MESSAGES)
+    assert clock.sleeps == []

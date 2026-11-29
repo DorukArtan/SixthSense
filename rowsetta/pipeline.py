@@ -19,6 +19,7 @@ tests pass `backend` directly.
 from __future__ import annotations
 
 from contextlib import closing
+from functools import lru_cache
 from time import perf_counter
 
 from rowsetta import present
@@ -44,6 +45,12 @@ def _clarification(linked: LinkedQuestion) -> str:
     if "period" in linked.ambiguities:
         parts.append(CLARIFY_PERIOD)
     return " ".join(parts)
+
+
+@lru_cache(maxsize=4)
+def backend_for(settings: Settings) -> ModelBackend:
+    """One backend per settings, so a rate-limited backend (Gemini free tier) spaces calls across questions."""
+    return make_backend(settings)
 
 
 def _chart(result: QueryResult):
@@ -81,7 +88,7 @@ def answer(
         missing = " ve ".join(linked.unsupported)
         return finish(status="unsupported", message=f"Bu soruyu yanıtlamak için gereken {missing} bilgisi veride yok.")
 
-    backend = backend or make_backend(settings)
+    backend = backend or backend_for(settings)
     calls = []
     messages = build_messages(linked, use_glossary=use_glossary)
     sql, params = None, {}

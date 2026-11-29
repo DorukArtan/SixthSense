@@ -131,3 +131,18 @@ def test_chosen_metric_and_year_reach_the_prompt(settings):
     assert answer.status == "ok"
     question = backend.requests[0][-1]["content"]
     assert "sold_qty" in question and "2011-12-01 00:00:00" in question
+
+
+def test_one_backend_serves_every_question_with_the_same_settings(settings, monkeypatch):
+    # The Gemini free tier spaces calls inside one backend, so questions must share it.
+    built = []
+
+    def make_backend(settings):
+        built.append(settings)
+        return Scripted(GOOD, GOOD)
+
+    monkeypatch.setattr(pipeline, "make_backend", make_backend)
+    pipeline.backend_for.cache_clear()
+    pipeline.answer(QUESTION, settings)
+    pipeline.answer(QUESTION, settings)
+    assert len(built) == 1

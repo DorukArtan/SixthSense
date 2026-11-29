@@ -12,6 +12,7 @@ Messages use the chat format [{"role": "system" | "user" | "assistant", "content
 from __future__ import annotations
 
 import json
+import time
 from time import perf_counter
 from typing import Any, Protocol
 
@@ -103,9 +104,14 @@ class OllamaBackend:
 
 
 class GeminiBackend:
-    name = "gemini"
+    """Gemini on the free tier: calls are spaced for 15 requests per minute and a rate-limit
+    error (HTTP 429) is retried after 10, 20 and 40 s. A daily quota still ends in an error."""
 
-    def __init__(self, settings: Settings, client: Any = None):
+    name = "gemini"
+    MIN_INTERVAL_S = 4.5  # 60 s / 15 RPM, with a little room
+    RETRY_DELAYS_S = (10, 20, 40)
+
+    def __init__(self, settings: Settings, client: Any = None, *, sleep=time.sleep, clock=time.monotonic):
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY is not set (see .env.example)")
         self.model = settings.gemini_model
@@ -117,6 +123,24 @@ class GeminiBackend:
             timeout_ms = int(settings.model_timeout_s * 1000)
             client = genai.Client(api_key=self.api_key, http_options=types.HttpOptions(timeout=timeout_ms))
         self.client = client
+        self.sleep, self.clock = sleep, clock
+        self.last_call: float | None = None
+
+    def _call(self, **request):
+        """One request, spaced from the previous one and retried on HTTP 429. Returns (reply, seconds)."""
+        for retry in range(len(self.RETRY_DELAYS_S) + 1):
+            if self.last_call is not None:
+                wait = self.MIN_INTERVAL_S - (self.clock() - self.last_call)
+                if wait > 0:
+                    self.sleep(wait)
+            self.last_call = started = self.clock()
+            try:
+                reply = self.client.models.generate_content(**request)
+                return reply, self.clock() - started
+            except Exception as error:
+                if getattr(error, "code", None) != 429 or retry == len(self.RETRY_DELAYS_S):
+                    raise
+                self.sleep(self.RETRY_DELAYS_S[retry])
 
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]:
         from google.genai import types
@@ -133,11 +157,11 @@ class GeminiBackend:
             response_json_schema=MODEL_RESPONSE_SCHEMA,
             temperature=0,
         )
-        started = perf_counter()
-        reply = self.client.models.generate_content(model=self.model, contents=contents, config=config)
+        # Latency is the successful request only, not the waits the free tier imposes.
+        reply, seconds = self._call(model=self.model, contents=contents, config=config)
         usage = getattr(reply, "usage_metadata", None)
         call = ModelCall(
-            self.name, self.model, latency_ms=(perf_counter() - started) * 1000,
+            self.name, self.model, latency_ms=seconds * 1000,
             input_tokens=getattr(usage, "prompt_token_count", None),
             output_tokens=getattr(usage, "candidates_token_count", None),
         )

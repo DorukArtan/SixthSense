@@ -12,7 +12,7 @@ def test_empty_environment_values_fall_back_to_defaults(monkeypatch):
     assert settings.backend == "ollama"
     assert settings.ollama_host == "http://127.0.0.1:11434"
     assert settings.ollama_model == "qwen2.5-coder:7b-instruct-q4_K_M"
-    assert settings.gemini_model == "gemini-flash-latest"
+    assert settings.gemini_model == "gemini-3.5-flash-lite"  # free tier: 15 RPM, 500 RPD
 
 
 def test_set_environment_values_override_defaults(monkeypatch):
