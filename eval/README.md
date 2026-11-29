@@ -3,7 +3,7 @@
 Owners: runner and method A templates — Mehmet Doruk Artan; question sets (`questions.jsonl`, `dev_questions.jsonl`) — drafted by Muhammed Said Tosun with Claude on 28 November (in place of Duygu Özbek), gold SQL checked by Nilsu Kına. The test questions were never run through linking, the prompt or a model before freezing.
 
 - `dev_questions.jsonl` — about 20 development questions. Prompts and the glossary are tuned only on these.
-- `questions.jsonl` — frozen test set (2 December): 60 answerable + 6 ambiguous + 6 unsupported. Never used in prompts.
+- `questions.jsonl` — test set, frozen on 29 November 2026 (SHA-256 `3806e5b10d5ff5741751698723c4428ffb0a773c65bbb2df3d1c140bafa34912`): 60 answerable + 6 ambiguous + 6 unsupported. Never used in prompts. `tests/test_question_sets.py` fails if the file changes; fix only a proven gold error and log it in `docs/ai-usage.md`.
 - `templates.py` — method A (8–10 fixed SQL templates, no LLM).
 - `run.py` — runs methods A–E on the test set and writes `eval/results/<method>_<timestamp>.csv`.
 
