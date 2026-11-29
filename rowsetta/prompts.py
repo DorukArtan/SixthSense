@@ -22,7 +22,7 @@ from pathlib import Path
 from rowsetta.linking import link, load_glossary
 from rowsetta.types import LinkedQuestion
 
-PROMPT_VERSION = "1.3"  # 1.1: metric line carries its SQL; 1.2: money aliases keep _u; 1.3: sold_qty is net
+PROMPT_VERSION = "1.4"  # 1.1: metric SQL; 1.2: money aliases keep _u; 1.3: sold_qty is net; 1.4: one product -> metric only
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "db" / "schema.sql"
@@ -56,7 +56,7 @@ DEFINITIONS = """
 Metric definitions (set metric to the one you use):
 - net_sales = SUM(net_u); gross_sales = SUM(gross_u); credit (returns and cancellations) = SUM(credit_u); sold_qty = SUM(sold_qty), units sold net of cancellations.
 - invoice_count = COUNT(DISTINCT CASE WHEN net_qty > 0 THEN invoice_no END). Cancellation invoices are not counted.
-- Product questions join products ON sales.stock_code = products.stock_code, keep products.is_product = 1 and return stock_code, product_name and the metric.
+- Questions that group or rank products join products ON sales.stock_code = products.stock_code, keep products.is_product = 1 and return stock_code, product_name and the metric. A question about one given stock code or product name returns only the metric.
 - Months are SUBSTR(invoice_at, 1, 7) AS month.
 - Rankings order by the metric, highest first, and break ties by name or code. "En ... ay / ülke / ürün" without a number asks for one row (LIMIT 1).
 - The user message lists values linked from the question. Use them exactly as given: stored country values, and the period as :start and :end."""
