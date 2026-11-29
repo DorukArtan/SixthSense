@@ -116,3 +116,18 @@ def test_a_total_over_no_rows_is_empty(settings):
     )
     answer, _ = ask("Aralık 2010 net satış", settings, total)
     assert (answer.status, answer.rows, answer.chart) == ("empty", [(None,)], None)
+
+
+def test_a_clarification_offers_the_choices(settings):
+    answer, _ = ask("2011'de en iyi ürünümüz hangisiydi?", settings)
+    assert answer.options == {"metric": ["sold_qty", "net_sales"]}
+
+
+def test_chosen_metric_and_year_reach_the_prompt(settings):
+    backend = Scripted(GOOD)
+    answer = pipeline.answer(
+        "Aralık'ta en çok satan ürün hangisi?", settings, backend=backend, choices={"metric": "sold_qty", "year": 2011},
+    )
+    assert answer.status == "ok"
+    question = backend.requests[0][-1]["content"]
+    assert "sold_qty" in question and "2011-12-01 00:00:00" in question

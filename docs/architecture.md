@@ -316,7 +316,7 @@ Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu 
 | 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
 | 6 | Akış denetleyicisi | Muhammed Said Tosun | 🟡 Yazıldı ve testli: modelden önce açıklama/kapsam dışı, D ve E'de tek düzeltme hakkı; geliştirme setinde D: 10/10 (prompt 1.1, 28 Kasım) |
 | 7 | Sonuç sunumu | Nilsu Kına | ✅ GBP gösterimi, grafik seçimi (tek satır → değer kartı, zaman → çizgi, kategori → çubuk) ve eksenler yazıldı ve testli (28 Kasım, Muhammed Said Tosun) |
-| 8 | Arayüz | Nilsu Kına | ✅ Soru formu, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
+| 8 | Arayüz | Nilsu Kına | ✅ Soru formu, açıklama düğmeleri, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
 | 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
 
 Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ✅ (28 Kasım: demo MacBook'ta Streamlit'te Türkçe soru → SQL, GBP tablo ve grafik). 2 Aralık test seti ✅ (29 Kasım'da donduruldu; `eval/questions.jsonl` SHA-256 `3806e5b10d5ff574…`).
@@ -376,7 +376,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 9 | ✅ 72 soruluk test seti ve referans SQL'leri (28 Kasım; Claude ile taslak, sistemde çalıştırılmadı) | Muhammed Said Tosun (Duygu Özbek'in yerine) | — | 2 Aralık |
 | 10 | ✅ Referans SQL kontrolü ve dondurma (29 Kasım: 60 cevap ham Excel'den pandas ile bağımsız yeniden hesaplandı, 4 soru düzeltildi; SHA-256 `3806e5b10d5ff574…`, `tests/test_question_sets.py` korur) | Muhammed Said Tosun (Nilsu Kına'nın yerine, Claude ile) | 9 | 2 Aralık |
 | 11 | ✅ B–E yöntemlerinin akıştaki ayarları (28 Kasım; B, C, D geliştirme setinde çalıştırıldı, E Gemini anahtarını bekliyor) | Muhammed Said Tosun | 4 | 2 Aralık |
-| 12 | Açıklama sorusunun cevabını `pipeline.answer`'a geri verecek parametre | Muhammed Said Tosun | 4 | 2 Aralık |
+| 12 | ✅ Açıklama sorusunun cevabını akışa geri verme (29 Kasım): belirsiz ölçüde [Satılan adet] [Net satış tutarı], yılsız Aralık / 4. çeyrekte [2010] [2011] düğmeleri; `pipeline.answer(..., choices=...)`, `LinkedQuestion.options`, `Answer.options` | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | A–E değerlendirmeleri ve sonuç tabloları (`eval/results/`) | Mehmet Doruk Artan | 10, 11 | 3 Aralık |
 | 14 | Gemini API anahtarı; E'nin maliyet ve gizlilik kaydı | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
 | 15 | Excel ile süre ölçümü: 4–6 kişi, 5 görev (R7) | Nilsu Kına | 6 | 3 Aralık |

@@ -53,7 +53,12 @@ def _chart(result: QueryResult):
         return None
 
 
-def answer(question: str, settings: Settings, *, method: str = "D", backend: ModelBackend | None = None) -> Answer:
+def answer(
+    question: str, settings: Settings, *, method: str = "D", backend: ModelBackend | None = None,
+    choices: dict | None = None,
+) -> Answer:
+    """Answer one question. `choices` holds the user's answers to a clarification:
+    {"metric": "sold_qty"} and/or {"year": 2011}, as offered in Answer.options."""
     if method not in METHODS:
         raise ValueError(f"Unknown method {method!r}; method A is eval/templates.py.")
     started = perf_counter()
@@ -65,12 +70,13 @@ def answer(question: str, settings: Settings, *, method: str = "D", backend: Mod
 
     use_glossary = method != "B"
     if use_glossary:
-        linked = link(question, load_glossary(settings.glossary_path))
+        choices = choices or {}
+        linked = link(question, load_glossary(settings.glossary_path), metric=choices.get("metric"), year=choices.get("year"))
     else:
         linked = LinkedQuestion(text=question)
     timings["linking"] = (perf_counter() - started) * 1000
     if linked.ambiguities:
-        return finish(status="clarify", message=_clarification(linked))
+        return finish(status="clarify", message=_clarification(linked), options=linked.options)
     if linked.unsupported:
         missing = " ve ".join(linked.unsupported)
         return finish(status="unsupported", message=f"Bu soruyu yanıtlamak için gereken {missing} bilgisi veride yok.")

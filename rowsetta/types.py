@@ -31,6 +31,7 @@ class LinkedQuestion:
     product_hints: list[str] = field(default_factory=list)  # stock codes or English names
     ambiguities: list[str] = field(default_factory=list)  # e.g. "metric", "period"
     unsupported: list[str] = field(default_factory=list)  # missing data from the glossary, e.g. "stok seviyesi"
+    options: dict[str, list] = field(default_factory=dict)  # choices for an ambiguity: {"metric": [...], "year": [...]}
 
 
 @dataclass
@@ -93,6 +94,7 @@ class Answer:
     attempts: int = 0  # model calls used: 1, or 2 after a repair
     model_calls: list[ModelCall] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=dict)  # linking, model, sql, total
+    options: dict[str, list] = field(default_factory=dict)  # clarify: the choices the UI offers as buttons
 
 
 # JSON schema for structured output (Ollama `format=` / Gemini response schema).

@@ -53,3 +53,25 @@ def test_model_runs_once_per_submitted_question(monkeypatch):
     app.run()  # any later rerun, e.g. a widget change
     assert calls == [QUESTION]
     assert len(app.dataframe) == 1  # the answer is still on screen after the rerun
+
+
+def test_a_clarification_button_reruns_the_question_with_the_choice(monkeypatch):
+    calls = []
+
+    def fake_answer(question, settings, *, method="D", choices=None):
+        calls.append(dict(choices or {}))
+        if not choices:
+            return Answer("clarify", question, message="Adet mi, tutar mı?", options={"metric": ["sold_qty", "net_sales"]})
+        return Answer("ok", question, sql="SELECT 1", columns=["sold_qty"], rows=[(5,)], chart="value")
+
+    monkeypatch.setattr(pipeline, "answer", fake_answer)
+    app = AppTest.from_file(str(APP)).run()
+    app.text_input[0].input("2011'de en iyi ürünümüz hangisiydi?")
+    app.button[0].click().run()
+
+    labels = [button.label for button in app.button[1:]]
+    assert labels == ["Satılan adet", "Net satış tutarı"]
+    app.button[1].click().run()
+
+    assert calls == [{}, {"metric": "sold_qty"}]
+    assert [metric.value for metric in app.metric] == ["5"]

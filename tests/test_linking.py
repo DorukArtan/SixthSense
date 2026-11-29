@@ -100,3 +100,37 @@ def test_unsupported_topics(question, unsupported):
 ])
 def test_product_hints(question, hints):
     assert link(question, GLOSSARY).product_hints == hints
+
+
+@pytest.mark.parametrize(("question", "options"), [
+    ("2011'de en iyi ürünümüz hangisiydi?", {"metric": ["sold_qty", "net_sales"]}),
+    ("Aralık ayında net satış ne kadar?", {"year": [2010, 2011]}),
+    ("Dördüncü çeyrekte net satış", {"year": [2010, 2011]}),
+    ("Geçen yıl Almanya'ya net satış ne kadardı?", {}),  # a relative period has no buttons: the user rewrites it
+    ("Mayıs 2011'de net satış", {}),
+])
+def test_ambiguities_come_with_the_choices_to_offer(question, options):
+    assert link(question, GLOSSARY).options == options
+
+
+def test_a_chosen_metric_settles_the_metric_ambiguity():
+    linked = link("2011'de en iyi ürünümüz hangisiydi?", GLOSSARY, metric="sold_qty")
+    assert (linked.metric, linked.ambiguities, linked.options) == ("sold_qty", [], {})
+
+
+@pytest.mark.parametrize(("question", "period"), [
+    ("Aralık ayında net satış ne kadar?", ("2011-12-01 00:00:00", "2012-01-01 00:00:00")),
+    ("Dördüncü çeyrekte net satış", ("2011-10-01 00:00:00", "2012-01-01 00:00:00")),
+])
+def test_a_chosen_year_places_the_period(question, period):
+    linked = link(question, GLOSSARY, year=2011)
+    assert (linked.period, linked.ambiguities, linked.options) == (period, [], {})
+
+
+def test_a_year_in_the_question_wins_over_a_chosen_year():
+    assert link("Aralık 2010 net satış", GLOSSARY, year=2011).period == ("2010-12-01 00:00:00", "2011-01-01 00:00:00")
+
+
+def test_a_chosen_year_does_not_drop_a_year_written_in_the_question():
+    year = ("2011-01-01 00:00:00", "2012-01-01 00:00:00")
+    assert link("2011'de en iyi ürünümüz hangisiydi?", GLOSSARY, metric="net_sales", year=2011).period == year

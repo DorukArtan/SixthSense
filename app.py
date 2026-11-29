@@ -20,6 +20,10 @@ from rowsetta.types import QueryResult
 
 load_dotenv()
 settings = Settings.from_env()
+OPTION_LABELS = {
+    "net_sales": "Net satış tutarı", "gross_sales": "Brüt satış", "credit": "İade tutarı",
+    "sold_qty": "Satılan adet", "invoice_count": "Fatura sayısı",
+}
 
 
 def is_number(value: object) -> bool:
@@ -58,11 +62,20 @@ with st.form("question_form"):
 
 if submitted and question.strip():
     st.session_state.pop("answer", None)
+    st.session_state["question"], st.session_state["choices"] = question, {}
     try:
         st.session_state["answer"] = answer(question, settings)
     except NotImplementedError as exc:
         st.warning(f"Henüz yazılmadı: {exc}")
         st.stop()
+
+
+def choose(kind: str, value) -> None:
+    """Button callback: answer the same question again with the choices made so far."""
+    choices = {**st.session_state.get("choices", {}), kind: value}
+    st.session_state["choices"] = choices
+    st.session_state["answer"] = answer(st.session_state["question"], settings, choices=choices)
+
 
 result = st.session_state.get("answer")
 if result is not None:
@@ -70,6 +83,9 @@ if result is not None:
     st.write(result.status)
     if result.message:
         st.info(result.message)
+    for kind, values in result.options.items():
+        for column, value in zip(st.columns(len(values)), values):
+            column.button(OPTION_LABELS.get(value, str(value)), key=f"choice-{kind}-{value}", on_click=choose, args=(kind, value))
     if result.sql:
         st.subheader("Çalıştırılan SQL")
         st.code(result.sql, language="sql")

@@ -111,21 +111,25 @@ def _format(period: tuple[datetime, datetime]) -> tuple[str, str]:
     return period[0].isoformat(sep=" "), period[1].isoformat(sep=" ")
 
 
-def _period(text: str, glossary: dict) -> tuple[tuple[str, str] | None, bool]:
-    """Return ([start, end) or None, ambiguous)."""
+def _period(
+    text: str, glossary: dict, chosen_year: int | None = None
+) -> tuple[tuple[str, str] | None, bool, list[int]]:
+    """Return ([start, end) or None, ambiguous, the years a user could choose)."""
     first, last = map(datetime.fromisoformat, glossary["dataset_range"])
     text, relative = _Terms({term: True for term in glossary.get("relative_periods", [])}).find(text)
     if relative:
-        return None, True
+        return None, True, []  # "geçen yıl" has no year to offer: the user rewrites the question
 
     last_months = LAST_MONTHS.search(text)
     if last_months:
         count = NUMBER_WORDS.get(last_months.group(1)) or int(last_months.group(1))
         final_month = datetime.fromordinal(last.toordinal() - 1)  # the range end is exclusive
         index = final_month.year * 12 + final_month.month - count
-        return _format(_month_range(index // 12, index % 12 + 1, count)), False
+        return _format(_month_range(index // 12, index % 12 + 1, count)), False, []
 
-    years = _unique(int(year) for year in YEAR.findall(text))
+    written_years = _unique(int(year) for year in YEAR.findall(text))
+    # A chosen year only places a month or quarter; a year written in the question wins.
+    years = written_years or ([chosen_year] if chosen_year is not None else [])
     text = YEAR.sub(" ", text)
     text, quarters = _Terms(glossary.get("quarters", {})).find(text)
     month_terms = _Terms(glossary["months"])
@@ -134,48 +138,53 @@ def _period(text: str, glossary: dict) -> tuple[tuple[str, str] | None, bool]:
     _, months = month_terms.find(text)
     months = _unique(months)
     if len(years) > 1 and (months or quarters):
-        return None, False
+        return None, False, []
 
-    def place(month: int, count: int) -> tuple[int | None, bool]:
+    def place(month: int, count: int) -> tuple[int | None, list[int]]:
+        """The year for a month or quarter, or None and the years it could be."""
         if years:
-            return years[0], False
+            return years[0], []
         candidates = _years_on_timeline(month, count, first, last)
-        return (candidates[0], False) if len(candidates) == 1 else (None, True)
+        return (candidates[0], []) if len(candidates) == 1 else (None, candidates)
 
     if quarters:
         quarter = quarters[0]
-        year, ambiguous = place(3 * quarter - 2, 3)
-        return (None, ambiguous) if year is None else (_format(_month_range(year, 3 * quarter - 2, 3)), False)
+        year, candidates = place(3 * quarter - 2, 3)
+        return (None, True, candidates) if year is None else (_format(_month_range(year, 3 * quarter - 2, 3)), False, [])
 
     if months:
         placed = [place(month, 1) for month in months]
-        if any(ambiguous for _, ambiguous in placed):
-            return None, True
+        if any(year is None for year, _ in placed):
+            return None, True, sorted({year for _, candidates in placed for year in candidates})
         if len({year for year, _ in placed}) != 1:
-            return None, False
+            return None, False, []
         year = placed[0][0]
         day = days[0] if len(days) == 1 else None
         if len(months) == 1 and day:
             try:
                 start = datetime(year, months[0], day)
             except ValueError:
-                return _format(_month_range(year, months[0])), False
-            return _format((start, datetime.fromordinal(start.toordinal() + 1))), False
+                return _format(_month_range(year, months[0])), False, []
+            return _format((start, datetime.fromordinal(start.toordinal() + 1))), False, []
         ordered = sorted(months)
         if ordered != list(range(ordered[0], ordered[0] + len(ordered))):
-            return None, False  # e.g. "Ocak ve Mart": the model writes the filter
-        return _format(_month_range(year, ordered[0], len(ordered))), False
+            return None, False, []  # e.g. "Ocak ve Mart": the model writes the filter
+        return _format(_month_range(year, ordered[0], len(ordered))), False, []
 
-    if years:
-        ordered = sorted(years)
+    if written_years:
+        ordered = sorted(written_years)
         if ordered != list(range(ordered[0], ordered[0] + len(ordered))):
-            return None, False
-        return _format((datetime(ordered[0], 1, 1), datetime(ordered[-1] + 1, 1, 1))), False
-    return None, False
+            return None, False, []
+        return _format((datetime(ordered[0], 1, 1), datetime(ordered[-1] + 1, 1, 1))), False, []
+    return None, False, []
 
 
-def link(question: str, glossary: dict) -> LinkedQuestion:
-    """Return the metric, countries, period and ambiguities found in `question`."""
+def link(question: str, glossary: dict, *, metric: str | None = None, year: int | None = None) -> LinkedQuestion:
+    """Return the metric, countries, period and ambiguities found in `question`.
+
+    `metric` and `year` are the user's answers to a clarification; they settle the
+    matching ambiguity (a year written in the question still wins).
+    """
     text = normalize(question)
 
     hints = []
@@ -193,14 +202,17 @@ def link(question: str, glossary: dict) -> LinkedQuestion:
     text, metrics = _Terms(metric_aliases).find(text)
     countries = glossary["countries"]
     text, matched_countries = _Terms({**{value: value for value in countries.values()}, **countries}).find(text)
-    period, period_ambiguous = _period(text, glossary)
+    period, period_ambiguous, years = _period(text, glossary, year)
 
-    metrics = _unique(metrics)
-    ambiguities = []
+    metrics = [metric] if metric else _unique(metrics)
+    ambiguities, options = [], {}
     if not metrics and ambiguous_terms:
         ambiguities.append("metric")
+        options["metric"] = _unique(choice for choices in ambiguous_terms for choice in choices)
     if period_ambiguous:
         ambiguities.append("period")
+        if years:
+            options["year"] = years
     return LinkedQuestion(
         text=question,
         metric=metrics[0] if len(metrics) == 1 else None,
@@ -209,4 +221,5 @@ def link(question: str, glossary: dict) -> LinkedQuestion:
         product_hints=_unique(hints),
         ambiguities=ambiguities,
         unsupported=_unique(unsupported),
+        options=options,
     )
