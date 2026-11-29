@@ -1,34 +1,103 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "dataset_range": ["2010-12-01 00:00:00", "2011-12-10 00:00:00"],
   "metrics": {
-    "net_sales": ["net satış", "ciro", "satış tutarı", "hasılat", "gelir"],
-    "gross_sales": ["brüt satış"],
-    "credit": ["iade", "iptal", "düzeltme"],
-    "sold_qty": ["satılan adet", "kaç adet", "adet"],
-    "invoice_count": ["fatura sayısı", "kaç fatura", "sipariş sayısı", "kaç sipariş"]
+    "net_sales": ["net satış", "net ciro", "ciro", "satış tutarı", "satış geliri", "hasılat", "gelir", "kazanç", "net tutar"],
+    "gross_sales": ["brüt satış", "brüt ciro", "brüt tutar", "iadeler hariç satış", "iptaller hariç satış"],
+    "credit": ["iade tutarı", "iptal tutarı", "iade", "iptal", "düzeltme"],
+    "sold_qty": ["satılan adet", "satış adedi", "satılan miktar", "kaç adet", "kaç tane", "adet", "miktar"],
+    "invoice_count": ["fatura sayısı", "kaç fatura", "sipariş sayısı", "kaç sipariş", "sipariş adedi", "fatura adedi"]
+  },
+  "fallback_metric_terms": {
+    "satış": "net_sales",
+    "satış yapan": "net_sales"
   },
   "ambiguous_terms": {
     "en çok satan": ["sold_qty", "net_sales"],
-    "en iyi": ["sold_qty", "net_sales"]
+    "en çok satılan": ["sold_qty", "net_sales"],
+    "en fazla satan": ["sold_qty", "net_sales"],
+    "en fazla satılan": ["sold_qty", "net_sales"],
+    "en iyi": ["sold_qty", "net_sales"],
+    "en popüler": ["sold_qty", "net_sales"],
+    "en başarılı": ["sold_qty", "net_sales"],
+    "performans": ["sold_qty", "net_sales"]
   },
   "countries": {
+    "Avustralya": "Australia",
+    "Avusturya": "Austria",
+    "Bahreyn": "Bahrain",
+    "Belçika": "Belgium",
+    "Brezilya": "Brazil",
+    "Kanada": "Canada",
+    "Kanal Adaları": "Channel Islands",
+    "Kıbrıs": "Cyprus",
+    "Çek Cumhuriyeti": "Czech Republic",
+    "Çekya": "Czech Republic",
+    "Danimarka": "Denmark",
+    "İrlanda": "EIRE",
+    "Avrupa Topluluğu": "European Community",
+    "Finlandiya": "Finland",
     "Fransa": "France",
     "Almanya": "Germany",
-    "İrlanda": "EIRE",
+    "Yunanistan": "Greece",
+    "Hong Kong": "Hong Kong",
+    "İzlanda": "Iceland",
+    "İsrail": "Israel",
+    "İtalya": "Italy",
+    "Japonya": "Japan",
+    "Lübnan": "Lebanon",
+    "Litvanya": "Lithuania",
+    "Malta": "Malta",
+    "Hollanda": "Netherlands",
+    "Norveç": "Norway",
+    "Polonya": "Poland",
+    "Portekiz": "Portugal",
     "Güney Afrika": "RSA",
+    "Suudi Arabistan": "Saudi Arabia",
+    "Singapur": "Singapore",
+    "İspanya": "Spain",
+    "İsveç": "Sweden",
+    "İsviçre": "Switzerland",
+    "ABD": "USA",
+    "Amerika": "USA",
+    "Amerika Birleşik Devletleri": "USA",
+    "Birleşik Arap Emirlikleri": "United Arab Emirates",
+    "BAE": "United Arab Emirates",
     "İngiltere": "United Kingdom",
-    "Birleşik Krallık": "United Kingdom"
+    "Birleşik Krallık": "United Kingdom",
+    "UK": "United Kingdom",
+    "Belirtilmemiş": "Unspecified",
+    "Bilinmeyen ülke": "Unspecified"
   },
   "months": {
     "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
     "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12
   },
+  "quarters": {
+    "ilk çeyrek": 1, "birinci çeyrek": 1, "1. çeyrek": 1, "q1": 1,
+    "ikinci çeyrek": 2, "2. çeyrek": 2, "q2": 2,
+    "üçüncü çeyrek": 3, "3. çeyrek": 3, "q3": 3,
+    "dördüncü çeyrek": 4, "son çeyrek": 4, "4. çeyrek": 4, "q4": 4
+  },
+  "half_years": {
+    "ilk yarı": 1, "ilk yarıyıl": 1, "birinci yarı": 1, "ilk altı ay": 1, "ilk 6 ay": 1,
+    "ikinci yarı": 2, "ikinci yarıyıl": 2
+  },
+  "number_words": {
+    "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6,
+    "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10, "on bir": 11, "on iki": 12
+  },
+  "relative_period_rule": "'son N ay' = the last N calendar months of the dataset, counted back from its last month (December 2011, which ends on 9 December). 'son 3 ay' -> [2011-10-01, 2011-12-10).",
+  "default_year": 2011,
   "unsupported_topics": {
     "maliyet": "alış maliyeti",
     "kâr": "alış maliyeti",
+    "kârlılık": "alış maliyeti",
     "kar marjı": "alış maliyeti",
-    "stok": "stok seviyesi",
+    "stok seviyesi": "stok seviyesi",
+    "stok durumu": "stok seviyesi",
+    "stokta": "stok seviyesi",
+    "envanter": "stok seviyesi",
     "müşteri": "müşteri kimliği (aktarılmıyor)"
   }
 }
