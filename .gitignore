@@ -10,6 +10,7 @@ data/
 
 # evaluation outputs
 eval/results/
+eval/excel_study/results/
 
 # python
 __pycache__/

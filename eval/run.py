@@ -282,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--method", choices=METHODS, required=True)
     parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
     parser.add_argument("--max-rows", type=int, help="row cap for both answers and reference queries")
+    parser.add_argument("--output-dir", type=Path, help="where to write the CSV (default eval/results)")
     args = parser.parse_args(argv)
     if args.max_rows is not None and not 0 < args.max_rows < sys.maxsize:
         parser.error("--max-rows must be a positive row count.")
@@ -295,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         questions, checksum = load_questions(args.questions)
         rows = evaluate(questions, checksum, args.method, settings)
-        output = write_results(rows, args.method, RESULTS_DIR)
+        output = write_results(rows, args.method, args.output_dir or RESULTS_DIR)
     except (EvaluationError, OSError, sqlite3.Error) as error:
         print(f"Evaluation failed. {error}", file=sys.stderr)
         return 1

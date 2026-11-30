@@ -190,3 +190,15 @@ def test_empty_question_file_fails_without_a_results_csv(tmp_path, monkeypatch, 
     assert run.main(["--method", "A", "--questions", str(path)]) == 1
     assert "No evaluation questions found" in capsys.readouterr().err
     assert not output.exists()
+
+
+def test_cli_can_write_results_to_another_directory(tmp_path, monkeypatch, settings):
+    # The Excel study writes its runs apart from eval/results so test-set summaries stay clean.
+    questions = write_questions(tmp_path / "questions.jsonl", country_record())
+    monkeypatch.setenv("ROWSETTA_DB", str(settings.db_path))
+    monkeypatch.setattr(run, "RESULTS_DIR", tmp_path / "default")
+
+    assert run.main(["--method", "A", "--questions", str(questions), "--output-dir", str(tmp_path / "study")]) == 0
+
+    assert len(list((tmp_path / "study").glob("A_*.csv"))) == 1
+    assert not (tmp_path / "default").exists()

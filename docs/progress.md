@@ -64,7 +64,7 @@ Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt
 ## Riskler ve açık konular
 
 1. **Çalışmanın hiçbiri henüz GitHub'da değil.** 28–30 Kasım'da yapılan commit'ler sadece Said'in bilgisayarında ve Claude oturumunda var; Doruk, Nilsu ve Duygu'da yok. Said'in kendi bilgisayarından `claude/great-keller-9lz3qy` dalını push edip `main`'e PR açması gerekiyor.
-2. **R7 yöntemi seçilmedi.** İnsan katılımcı bulmak zor. Seçenekler: hesap yöntemi (KLM tahmini), ekip içi küçük ölçüm veya ikisi birden. Yapay zekâ ajanlarının süresi insan kazancını ölçmez, rapor için kullanılmamalı.
+2. **R7:** Excel süreleri Keystroke-Level Model (Card, Moran ve Newell, 1980) ile hesaplanır, Rowsetta süreleri ölçülür (`eval/excel_study/klm.py`). Raporda yöntem adıyla belirtilir; yapay zekâ ajanlarının süresi insan kazancını ölçmediği için kullanılmaz.
 3. **Yapay zekânın payı büyük ve aynı yerde toplanmış.** Test setini ve kontrolünü, eşleştirmeyi ve prompt'u aynı asistan yazdı; bu `ai-usage.md`'de açıkça kayıtlı ve sonuçlar iyimser olabilir. Ders kuralı gereği her üye bu parçaları açıklayabilmeli.
 4. **Temiz kurulum denenmedi.** `setup.sh` paketleri sistem Python'una kurar; Said'in Mac'inde `python3` PlatformIO'nun Python'uydu ve `.venv` gerekti. 17. işte temiz bir bilgisayarda denenmeli; gerekirse `setup.sh` sanal ortam kurmalı.
 5. **`types.py` sözleşmesi iki kez genişledi** (`LinkedQuestion.unsupported`, `options`; `Answer.options`). Varsayılanlı alanlar, eski kod bozulmaz; ekibe duyurulmalı.
@@ -75,7 +75,7 @@ Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt
 | # | İş | Kim | Tarih |
 | --- | --- | --- | --- |
 | 7 | Excel kaydı: takım, T6, her üyenin bileşeni | Herkes | **30 Kasım 23.59** |
-| 15 | Excel ile süre karşılaştırması (R7): yöntem seçimi ve ölçüm | Nilsu (hazırlık: Said) | 3 Aralık |
+| 15 | Excel karşılaştırması (R7): 5 görevi D ile çalıştırıp `klm.py` tablosunu almak | Said veya Nilsu | 3 Aralık |
 | 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Aralık |
 | 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Aralık |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Said | 5 Aralık |
@@ -95,7 +95,7 @@ Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt
 | R4 Literatür (en az 5, hedef 7, doğrulanmış) | ⏳ 7 kaynak listelendi, doğrulanmadı |
 | R5 A–E karşılaştırması ve model seçimi gerekçesi | ✅ Tablo ve pilot belgede |
 | R6 Dondurulmuş test seti, sayılar `eval/results/`'tan | ✅ |
-| R7 Excel karşılaştırması, hesap yöntemiyle | 🟡 Hazırlık tamam, yöntem seçilecek |
+| R7 Excel karşılaştırması, hesap yöntemiyle | 🟡 KLM hesabı hazır; Rowsetta ölçümü kaldı |
 | R8 Repo: README, tek komut, anahtar/ağırlık yok, temiz bilgisayarda denendi | 🟡 Push ve temiz kurulum testi bekliyor |
 | R9 Rol tablosu | 🟡 Belgede var, raporda yok |
 | R10 Yapay zekâ kullanımı | 🟡 Kayıt tutuluyor; "TBD"ler ve rapor tablosu kaldı |

@@ -394,7 +394,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 12 | ✅ Açıklama sorusunun cevabını akışa geri verme (29 Kasım): belirsiz ölçüde [Satılan adet] [Net satış tutarı], yılsız Aralık / 4. çeyrekte [2010] [2011] düğmeleri; `pipeline.answer(..., choices=...)`, `LinkedQuestion.options`, `Answer.options` | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | ✅ A–E değerlendirmeleri ve sonuç tabloları (29 Kasım; "Test seti sonuçları" bölümü) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 10, 11 | 3 Aralık |
 | 14 | ✅ Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; geliştirme setinde E: 20/20 (prompt 1.4) | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
-| 15 | 🟡 Excel ile süre ölçümü (R7): hazırlık tamam (29 Kasım, `eval/excel_study/`: 5 görev, cevap anahtarı, Excel dosyası betiği, protokol, kayıt şablonu, analiz); 4–6 katılımcıyla oturumlar yapılacak | Nilsu Kına (hazırlık: Muhammed Said Tosun) | 6 | 3 Aralık |
+| 15 | 🟡 Excel karşılaştırması (R7), yöntem: Excel süreleri Keystroke-Level Model ile hesaplanır, Rowsetta süreleri ölçülür (`eval/excel_study/klm.py`, 30 Kasım); 5 görevin D ile demo bilgisayarında çalıştırılması kaldı | Nilsu Kına (hazırlık: Muhammed Said Tosun) | 6 | 3 Aralık |
 | 16 | ✅ Rapor için yanlış cevap örneği ve nedeni (29 Kasım; hata analizi, önerilen örnek T005) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 13 | 3 Aralık |
 | 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
 | 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
@@ -425,3 +425,4 @@ Raporda kullanılmadan önce her kaynağı ekipten biri açıp doğrulamalı (uy
 - [Gemini API fiyatlandırma ve ücretsiz katman](https://ai.google.dev/gemini-api/docs/pricing)
 - [SQLGlot](https://sqlglot.com/sqlglot.html) · [Python sqlite3](https://docs.python.org/3/library/sqlite3.html) · [SQLite generated columns](https://sqlite.org/gencol.html)
 - [Streamlit](https://docs.streamlit.io/get-started/fundamentals/main-concepts)
+- Card, Moran ve Newell, [The keystroke-level model for user performance time with interactive systems](https://doi.org/10.1145/358886.358895), Communications of the ACM 23(7), 1980 — R7 hesap yöntemi (açılıp doğrulanacak).
