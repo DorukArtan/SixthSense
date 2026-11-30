@@ -326,31 +326,23 @@ gantt
 3. **4 Aralık – Kod dondurma:** temiz bir bilgisayarda README'deki tek komutla kurulum çalışıyor; mimari çizimi koddan yeniden çizildi; tüm sonuç tabloları `eval/results/` dosyalarından.
 4. **6 Aralık 23.59 – Teslim:** rapor PDF, sunum PDF, video linki ve repo linki her üyenin kendi hesabından yüklendi.
 
-## Durum (28 Kasım)
+## Durum (30 Kasım)
 
-Koddan ve repodan kontrol edildi. Excel kaydı repodan görülemediği için bu tabloda yok.
+Güncel ilerleme raporu: [`progress.md`](progress.md) (sonuçlar, kararlar, riskler, kalan işler, teslim kontrol listesinin durumu).
 
 | # | Bileşen | Sahibi | Durum |
 | --- | --- | --- | --- |
-| 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ Bitti ve testli; UCI'den 539.391 satır aktarıldı (27 Kasım kaydı) |
-| 2 | Sözlük ve eşleştirme | Duygu Özbek | ✅ `linking.link` yazıldı ve testli (28 Kasım, Muhammed Said Tosun); sözlükte veri setindeki 37 ülkenin tamamı, çeyrekler ve göreli dönemler var |
-| 3 | Prompt oluşturma | Muhammed Said Tosun | 🟡 Yazıldı ve testli (B: şema; C/D/E: + ölçü tanımları, eşleşen değerler, 4 geliştirme örneği); geliştirme setinde D: 9/10 (prompt 1.0), 10/10 (prompt 1.1, 28 Kasım) |
-| 4 | Model istemcisi | Muhammed Said Tosun | 🟡 Ollama ve Gemini istemcileri yazıldı ve testli; pilot 28 Kasım'da yapıldı (D: `qwen2.5-coder:7b`); Gemini ücretsiz katmanda çalışıyor (`gemini-3.5-flash-lite`, geliştirme setinde E: 20/20) |
-| 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ Bitti ve testli |
-| 6 | Akış denetleyicisi | Muhammed Said Tosun | 🟡 Yazıldı ve testli: modelden önce açıklama/kapsam dışı, D ve E'de tek düzeltme hakkı; geliştirme setinde D: 10/10 (prompt 1.1, 28 Kasım) |
-| 7 | Sonuç sunumu | Nilsu Kına | ✅ GBP gösterimi, grafik seçimi (tek satır → değer kartı, zaman → çizgi, kategori → çubuk) ve eksenler yazıldı ve testli (28 Kasım, Muhammed Said Tosun) |
-| 8 | Arayüz | Nilsu Kına | ✅ Soru formu, açıklama düğmeleri, SQL, parametreler, GBP tablo, Altair grafiği / değer kartı ve süre var |
-| 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | 🟡 Çalıştırıcı ve yöntem A bitti; `questions.jsonl` ve `dev_questions.jsonl` boş (0 soru), `eval/results/` yok |
+| 1 | Veri aktarımı | Mehmet Doruk Artan | ✅ 539.391 satır, aktarım kuralı 0.2 ("satılan adet" net) |
+| 2 | Sözlük ve eşleştirme | Duygu Özbek | ✅ 37 ülke, dönemler, belirsizlik ve kapsam dışı; seçenek düğmeleri için `options` (yazan: Muhammed Said Tosun) |
+| 3 | Prompt oluşturma | Muhammed Said Tosun | ✅ Prompt 1.4 |
+| 4 | Model istemcisi | Muhammed Said Tosun | ✅ Ollama (`qwen2.5-coder:7b`) ve Gemini (`gemini-3.5-flash-lite`, ücretsiz katman) |
+| 5 | SQL doğrulama ve çalıştırma | Mehmet Doruk Artan | ✅ |
+| 6 | Akış denetleyicisi | Muhammed Said Tosun | ✅ Açıklama/kapsam dışı modelden önce, D ve E'de tek düzeltme hakkı |
+| 7 | Sonuç sunumu | Nilsu Kına | ✅ GBP, grafik seçimi (yazan: Muhammed Said Tosun) |
+| 8 | Arayüz | Nilsu Kına | ✅ Form, açıklama düğmeleri, SQL, GBP tablo, grafik |
+| 9 | Değerlendirme | Mehmet Doruk Artan, Duygu Özbek | ✅ 20 geliştirme + 72 test sorusu (donduruldu), A–E çalıştırması, özet betiği |
 
-Kontrol noktaları: 28 Kasım aktarımı ✅. 30 Kasım ilk uçtan uca akış ✅ (28 Kasım: demo MacBook'ta Streamlit'te Türkçe soru → SQL, GBP tablo ve grafik). 2 Aralık test seti ✅ (29 Kasım'da donduruldu; `eval/questions.jsonl` SHA-256 `3806e5b10d5ff574…`).
-
-Teslim kontrol listesinde tamamlanan madde yok. Kısmen yapılanlar:
-
-- **R4:** 7 kaynak listelendi; açılıp doğrulandığına dair kayıt yok.
-- **R5:** sadece yöntem A çalışıyor.
-- **R8:** README, tek komut ve `requirements.txt` var; repoda anahtar, model ağırlığı veya veri dosyası yok. Uygulama uçtan uca çalışmadığı için temiz bilgisayar denemesi henüz anlamlı değil.
-- **R9:** rol tablosu bu dosyada var; raporda ve Excel'de yok.
-- **R10:** `docs/ai-usage.md` tutuluyor; bazı satırlarda kişi ve kontrol hâlâ "TBD".
+Kontrol noktaları: 28 Kasım aktarım ✅ · 30 Kasım ilk uçtan uca akış ✅ (28 Kasım) · 2 Aralık test seti ✅ (29 Kasım'da donduruldu) · 4 Aralık kod dondurma ⏳ · 6 Aralık teslim ⏳.
 
 ## Teslim kontrol listesi
 

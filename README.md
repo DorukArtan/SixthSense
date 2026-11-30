@@ -4,7 +4,7 @@
 
 SWE015 Introduction to Large Language Models · Final project · Topic 6 (Text-to-SQL) · Team SixthSense
 
-> Status: architecture and module skeleton. Modules raise `NotImplementedError` until their owners implement them. See [`docs/architecture.md`](docs/architecture.md) for the design, roadmap and owners.
+> Status (30 November 2026): working end to end; on the frozen 72-question test set the local pipeline answers 54/60 and the Gemini variant 59/60. See [`docs/progress.md`](docs/progress.md) for results and remaining work, and [`docs/architecture.md`](docs/architecture.md) for the design and owners.
 
 ## Setup and run
 
