@@ -1,6 +1,6 @@
 # Rowsetta – İlerleme raporu
 
-30 Kasım 2026 · SixthSense · Teslim: 6 Aralık 2026, 23.59
+2 Aralık 2026 (ilk sürüm 30 Kasım) · SixthSense · Teslim: 6 Aralık 2026, 23.59
 
 Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alındı, hangi kararlar verildi, neler kaldı. Ayrıntılar [`architecture.md`](architecture.md)'de, yapay zekâ kullanımının satır satır kaydı [`ai-usage.md`](ai-usage.md)'de.
 
@@ -8,8 +8,43 @@ Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alınd�
 
 - **Sistem uçtan uca çalışıyor.** Streamlit'te Türkçe soru → doğrulanmış SQL → GBP tablo ve grafik; belirsiz sorularda seçenek düğmeleri, verisi olmayan sorularda açıklama. İlk uçtan uca akış 28 Kasım'da, hedeften (30 Kasım) iki gün önce çalıştı.
 - **Resmi test sonucu:** dondurulmuş 72 soruluk test setinde yerel Rowsetta (D) %90, Gemini ile (E) %98,3 doğruluk. Kazancın neredeyse tamamı Türkçe eşleştirmeden (B → C: %40 → %90).
-- **23 işten 14'ü bitti**, 15. işin hazırlığı tamam. Kod tarafında açık iş yok; kalanlar ölçüm (R7), kurulum testi, mimari çizimi, sunum, rapor ve teslim.
-- **Bugün son gün:** Excel kaydı (7. iş) 30 Kasım 23.59.
+- **23 işten 14'ü bitti**, 15. iş (R7) kısmen. Kod tarafında açık iş yok; kalanlar R7 ölçümü, kurulum testi, mimari çizimi, sunum, rapor ve teslim. Tablo: aşağıdaki "Görevler" bölümü.
+- **Kontrol edilmeli:** Excel kaydının (7. iş) son günü 30 Kasım'dı; yapıldığı repodan görülemiyor.
+- **Yaklaşan tarih:** 4 Aralık kod dondurma (temiz kurulum testi, mimari çizimi).
+
+## Görevler: hangisi tamam, hangisi kalan
+
+Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. ✅ bitti · 🟡 kısmen · ⏳ yapılacak · ❓ durumu repodan görülemiyor.
+
+| # | İş | Kim | Tarih | Durum |
+| --- | --- | --- | --- | --- |
+| 1 | İlk 10 geliştirme sorusu ve SQL'leri | Said (Duygu yerine) | 29 Kas | ✅ 28 Kas |
+| 2 | Model pilotu (3 aday) | Said | 29 Kas | ✅ 28 Kas · `qwen2.5-coder:7b` seçildi |
+| 3 | `linking.py` ve tam ülke listesi | Said (Duygu yerine) | 29 Kas | ✅ 28 Kas · 37 ülke |
+| 4 | `prompts.py`, `model.py`, `pipeline.py` | Said | 30 Kas | ✅ 28 Kas · prompt 1.4 |
+| 5 | `present.py` ve grafik | Said (Nilsu yerine) | 30 Kas | ✅ 28 Kas |
+| 6 | İlk uçtan uca akış (Streamlit) | Said, Nilsu | 30 Kas | ✅ 28 Kas |
+| 7 | Excel kaydı: takım, T6, her üyenin bileşeni | Herkes | 30 Kas 23.59 | ❓ Yapıldı mı kontrol edilmeli |
+| 8 | Kalan 10 geliştirme sorusu | Said (Duygu yerine) | 1 Ara | ✅ 28 Kas |
+| 9 | 72 soruluk test seti ve SQL'leri | Said (Duygu yerine) | 2 Ara | ✅ 28 Kas |
+| 10 | Referans SQL kontrolü ve dondurma | Said (Nilsu yerine) | 2 Ara | ✅ 29 Kas · SHA-256 `3806e5b10d5f…` |
+| 11 | B–E yöntem ayarları | Said | 2 Ara | ✅ 28 Kas |
+| 12 | Açıklama düğmeleri (ölçü, yıl) | Said | 2 Ara | ✅ 29 Kas |
+| 13 | A–E değerlendirmesi, test setinde | Said (Doruk yerine) | 3 Ara | ✅ 29 Kas · D 54/60, E 59/60 |
+| 14 | Gemini (E), ücretsiz katman | Said, Doruk | 3 Ara | ✅ 29 Kas |
+| 15 | Excel karşılaştırması (R7), KLM | Said veya Nilsu | 3 Ara | 🟡 Hesap hazır; 5 görevi D ile çalıştırıp `klm.py` tablosunu almak kaldı |
+| 16 | Rapor için hata örneği | Said (Doruk yerine) | 3 Ara | ✅ 29 Kas · T005 |
+| 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Ara | ⏳ |
+| 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | ⏳ |
+| 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Said | 5 Ara | ⏳ |
+| 20 | Rapor (9 başlık) ve literatür doğrulama (R4) | Doruk | 6 Ara | ⏳ |
+| 21 | Rol tablosu (R9) | Doruk | 6 Ara | ⏳ |
+| 22 | `ai-usage.md`'deki "TBD"ler (R10) | Herkes | 6 Ara | ⏳ |
+| 23 | Teslim: rapor, sunum, video, repo linki | Herkes, kendi hesabından | 6 Ara 23.59 | ⏳ |
+
+**Toplam:** 14 bitti, 1 kısmen, 7 yapılacak, 1 kontrol edilecek. Listenin dışında bitenler: kod incelemesindeki 9 hatanın düzeltilmesi, "satılan adet"in net olarak yeniden tanımlanması, sonuç özeti betiği, bu rapor.
+
+**Önce yapılacak:** (1) Excel kaydını kontrol et; (2) commit'leri GitHub'a push et, ekip bu çalışmayı ancak öyle görür; (3) 15. işin ölçümü (~3 dk); (4) 17 ve 18, 4 Aralık'a kadar.
 
 ## Sonuçlar
 
@@ -72,23 +107,13 @@ Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt
 
 ## Kalan işler
 
-| # | İş | Kim | Tarih |
-| --- | --- | --- | --- |
-| 7 | Excel kaydı: takım, T6, her üyenin bileşeni | Herkes | **30 Kasım 23.59** |
-| 15 | Excel karşılaştırması (R7): 5 görevi D ile çalıştırıp `klm.py` tablosunu almak | Said veya Nilsu | 3 Aralık |
-| 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Aralık |
-| 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Aralık |
-| 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Said | 5 Aralık |
-| 20 | Rapor (9 başlık) ve literatür: 7 kaynağın her biri açılıp doğrulanır (R4) | Doruk | 6 Aralık |
-| 21 | Rol tablosu, Excel kaydıyla aynı (R9) | Doruk | 6 Aralık |
-| 22 | `ai-usage.md`'deki "TBD"ler (R10) | Herkes | 6 Aralık |
-| 23 | Teslim: rapor, sunum, video, repo linki | Herkes, kendi hesabından | 6 Aralık 23.59 |
+Yukarıdaki "Görevler" tablosunda ⏳, 🟡 ve ❓ olan satırlar.
 
 ## Teslim kontrol listesi
 
 | Şart | Durum |
 | --- | --- |
-| Kayıt (Excel) | ⏳ Bugün |
+| Kayıt (Excel) | ❓ Son gün 30 Kasım'dı; kontrol edilmeli |
 | R1 Uygulama yeni soruya cevap veriyor | ✅ |
 | R2 Canlı demo (iki yeni soru, biri zor) | ⏳ Video ve sunumda |
 | R3 Mimari çizimi koddan | ⏳ 18. iş |
