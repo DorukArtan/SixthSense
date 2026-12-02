@@ -6,6 +6,7 @@ Run: streamlit run app.py
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 
 import altair as alt
@@ -20,6 +21,9 @@ from rowsetta.types import QueryResult
 
 load_dotenv()
 settings = Settings.from_env()
+if settings.backend == "ollama":
+    # Allow a cold CPU load, then apply the read timeout between streamed chunks.
+    settings = replace(settings, model_timeout_s=120.0, ollama_stream=True)
 OPTION_LABELS = {
     "net_sales": "Net satış tutarı", "gross_sales": "Brüt satış", "credit": "İade tutarı",
     "sold_qty": "Satılan adet", "invoice_count": "Fatura sayısı",

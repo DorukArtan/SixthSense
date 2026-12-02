@@ -9,13 +9,13 @@ Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alınd�
 - **Sistem uçtan uca çalışıyor.** Streamlit'te Türkçe soru → doğrulanmış SQL → GBP tablo ve grafik; belirsiz sorularda seçenek düğmeleri, verisi olmayan sorularda açıklama. İlk uçtan uca akış 28 Kasım'da, hedeften (30 Kasım) iki gün önce çalıştı.
 - **Resmi test sonucu:** dondurulmuş 72 soruluk test setinde yerel Rowsetta (D) %90, Gemini ile (E) %98,3 doğruluk. Kazancın neredeyse tamamı Türkçe eşleştirmeden (B → C: %40 → %90).
 - **Excel karşılaştırması (R7):** 5 görevin 5'ini Rowsetta doğru cevapladı. Keystroke-Level Model'e göre Excel'de 275 sn süren iş Rowsetta'da 211 sn; görev başına medyan kazanç 14,2 sn.
-- **23 işten 15'i bitti.** Kod tarafında açık iş yok; kalanlar kurulum testi, mimari çizimi, sunum, rapor ve teslim. Tablo: aşağıdaki "Görevler" bölümü.
+- Görev tablosuna göre **23 işten 16'sı bitti**. Temiz kurulum macOS ve Ubuntu'da doğrulandı. R8 düzeltmeleri `claude/great-keller-9lz3qy` dalında.
 - **Kontrol edilmeli:** Excel kaydının (7. iş) son günü 30 Kasım'dı; yapıldığı repodan görülemiyor.
-- **Yaklaşan tarih:** 4 Aralık kod dondurma (temiz kurulum testi, mimari çizimi).
+- 4 Aralık kod dondurması için mimari çizimi bekleniyor.
 
 ## Görevler: hangisi tamam, hangisi kalan
 
-Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. ✅ bitti · ⏳ yapılacak · ❓ durumu repodan görülemiyor.
+Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. ✅ bitti · 🟡 sürüyor · ⏳ yapılacak · ❓ durumu repodan görülemiyor.
 
 | # | İş | Kim | Tarih | Durum |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. �
 | 14 | Gemini (E), ücretsiz katman | Said, Doruk | 3 Ara | ✅ 29 Kas |
 | 15 | Excel karşılaştırması (R7), KLM | Said (Nilsu yerine) | 3 Ara | ✅ 2 Ara · 5/5 doğru, medyan kazanç 14,2 sn |
 | 16 | Rapor için hata örneği | Said (Doruk yerine) | 3 Ara | ✅ 29 Kas · T005 |
-| 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Ara | ⏳ |
+| 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Ara | ✅ 2 Ara · macOS ve Ubuntu'da gerçek modelle tarayıcı kontrolü ve 207 test geçti. |
 | 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | ⏳ |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Said | 5 Ara | ⏳ |
 | 20 | Rapor (9 başlık) ve literatür doğrulama (R4) | Doruk | 6 Ara | ⏳ |
@@ -43,9 +43,7 @@ Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. �
 | 22 | `ai-usage.md`'deki "TBD"ler (R10) | Herkes | 6 Ara | ⏳ |
 | 23 | Teslim: rapor, sunum, video, repo linki | Herkes, kendi hesabından | 6 Ara 23.59 | ⏳ |
 
-**Toplam:** 15 bitti, 7 yapılacak, 1 kontrol edilecek. Listenin dışında bitenler: kod incelemesindeki 9 hatanın düzeltilmesi, "satılan adet"in net olarak yeniden tanımlanması, sonuç özeti betiği, bu rapor.
-
-**Önce yapılacak:** (1) Excel kaydını kontrol et; (2) commit'leri GitHub'a push et, ekip bu çalışmayı ancak öyle görür; (3) 17 ve 18, 4 Aralık'a kadar.
+Görev tablosuna göre 16 iş tamamlandı. Listenin dışında bitenler: kod incelemesindeki 9 hatanın düzeltilmesi, "satılan adet"in net olarak yeniden tanımlanması, sonuç özeti betiği, bu rapor.
 
 ## Sonuçlar
 
@@ -81,6 +79,19 @@ Dondurulmuş test seti (SHA-256 `3806e5b10d5f…`), demo MacBook, prompt 1.4, te
 - **Rowsetta'da sürenin çoğu yazma:** soruyu ve cevabı yazmak 18–48 sn, yanıt süresi 6–8 sn. G1'in yanıtı ~16,5 sn sürdü; çalıştırmanın ilk sorusu olduğu için büyük olasılıkla modelin belleğe yüklenmesini içeriyor. Tabloda ölçülen değer kullanıldı.
 - **En büyük kazanç zor görevlerde:** G5 (farklı fatura sayısı, Excel'de formül) ve G3 (ürün olmayan kodları ayıklama, pivotta iki filtre).
 
+### Temiz kurulum (R8, 2 Aralık)
+
+`0383328` sürümünün temiz klonlarına yerel R8 düzeltmeleri uygulandı. İlk README komutunda sistem Python'u her iki ortamda da paket kurulumunu PEP 668 nedeniyle reddetti. Güncel README komutu önce `.venv` oluşturuyor. İki kurulum da UCI dosyasını indirip SQLite'a 539.391 satır aktardı. Her iki ortamda 207 test geçti.
+
+Her iki ortamın tarayıcı testinde de yeni Türkçe soru için SQL, tablo ve çubuk grafik görüntülendi. İki tablodaki tutarlar bağımsız SQLite sorgusuyla eşleşti. Finlandiya £205,16, İsveç £509,50 çıktı.
+
+| Ortam | Sorunun gönderilmesiyle sonucun ekranda görünmesi arasındaki süre (tek deneme) |
+| --- | --- |
+| macOS, Homebrew Python 3.12.9 | 25,44 sn |
+| Ubuntu 24.04.5 ARM64, OrbStack sanal makinesi, Python 3.12.3, 8 GiB, yalnız CPU | Soğuk başlangıçta 405,13 sn (6 dk 45 sn) |
+
+Ubuntu'da Ollama modeli boş depoya indirildi. İlk iki deneme 60 ve 120 sn'de zaman aşımına uğradı. Son denemede arayüz, Ollama yanıtını parçalar halinde okudu. 120 sn'lik sınır iki parça arasında veri gelmeden geçen süreye uygulanıyor.
+
 ### Geliştirme seti (20 soru)
 
 Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt ve eşleştirme aynı kişi tarafından yazıldığı için iyimser.
@@ -115,10 +126,10 @@ Prompt 1.4 ile D 20/20, E 20/20. Örnekler bu setten geldiği ve sorular, prompt
 
 ## Riskler ve açık konular
 
-1. **Çalışmanın hiçbiri henüz GitHub'da değil.** 28–30 Kasım'da yapılan commit'ler sadece Said'in bilgisayarında ve Claude oturumunda var; Doruk, Nilsu ve Duygu'da yok. Said'in kendi bilgisayarından `claude/great-keller-9lz3qy` dalını push edip `main`'e PR açması gerekiyor.
+1. Teslimde, temiz kurulumdan geçen sürümü içeren GitHub dalının bağlantısı kullanılmalı.
 2. **R7:** Excel süreleri Keystroke-Level Model (Card, Moran ve Newell, 1980) ile hesaplandı, Rowsetta'nın yanıt süresi ölçüldü. Raporda yöntem adıyla ve varsayımlarıyla belirtilmeli; kaynak açılıp doğrulanmalı (20. iş).
 3. **Yapay zekânın payı büyük ve aynı yerde toplanmış.** Test setini ve kontrolünü, eşleştirmeyi ve prompt'u aynı asistan yazdı; bu `ai-usage.md`'de açıkça kayıtlı ve sonuçlar iyimser olabilir. Ders kuralı gereği her üye bu parçaları açıklayabilmeli.
-4. **Temiz kurulum denenmedi.** `setup.sh` paketleri sistem Python'una kurar; Said'in Mac'inde `python3` PlatformIO'nun Python'uydu ve `.venv` gerekti. 17. işte temiz bir bilgisayarda denenmeli; gerekirse `setup.sh` sanal ortam kurmalı.
+4. README'deki sanal ortam adımı macOS ve Ubuntu'da PEP 668 kurulum hatasını giderdi. Yalnız CPU kullanan makinedeki yanıt süreleri ve tarayıcı kontrolü [R8 sonuçlarında](#temiz-kurulum-r8-2-aralık).
 5. **`types.py` sözleşmesi iki kez genişledi** (`LinkedQuestion.unsupported`, `options`; `Answer.options`). Varsayılanlı alanlar, eski kod bozulmaz; ekibe duyurulmalı.
 
 ## Kalan işler
@@ -137,17 +148,15 @@ Yukarıdaki "Görevler" tablosunda ⏳, 🟡 ve ❓ olan satırlar.
 | R5 A–E karşılaştırması ve model seçimi gerekçesi | ✅ Tablo ve pilot belgede |
 | R6 Dondurulmuş test seti, sayılar `eval/results/`'tan | ✅ |
 | R7 Excel karşılaştırması, hesap yöntemiyle | ✅ 5/5 doğru, 275 → 211 sn |
-| R8 Repo: README, tek komut, anahtar/ağırlık yok, temiz bilgisayarda denendi | 🟡 Push ve temiz kurulum testi bekliyor |
+| R8 Repo: README, tek komut, anahtar/ağırlık yok, temiz bilgisayarda denendi | ✅ macOS ve Ubuntu kurulumları doğrulandı. Test edilen sürüm `claude/great-keller-9lz3qy` dalında. |
 | R9 Rol tablosu | 🟡 Belgede var, raporda yok |
 | R10 Yapay zekâ kullanımı | 🟡 Kayıt tutuluyor; "TBD"ler ve rapor tablosu kaldı |
 
 ## Nasıl çalıştırılır
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-./scripts/setup.sh            # paketler, UCI verisi, SQLite, yerel model
-streamlit run app.py          # arayüz
-python -m pytest -q           # 200 test
-python eval/run.py --method D # test setinde D (E için .env'de GEMINI_API_KEY)
-python eval/summarize.py      # sonuç tablosu
+python3 -m venv .venv && . .venv/bin/activate && ./scripts/setup.sh && streamlit run app.py
+.venv/bin/python -m pytest -q           # 207 test
+.venv/bin/python eval/run.py --method D # test setinde D (E için .env'de GEMINI_API_KEY)
+.venv/bin/python eval/summarize.py      # sonuç tablosu
 ```

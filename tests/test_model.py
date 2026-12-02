@@ -1,5 +1,6 @@
 import json
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -84,7 +85,7 @@ def test_ollama_backend_requests_structured_output_at_temperature_zero_without_t
     # Thinking made qwen3:8b exceed the 60 s model timeout on 7 of 10 pilot questions.
     assert client.calls == [{
         "model": "qwen-test", "messages": MESSAGES, "format": MODEL_RESPONSE_SCHEMA,
-        "options": {"temperature": 0}, "think": False,
+        "options": {"temperature": 0}, "think": False, "stream": False,
     }]
     assert response.sql == QUERY["sql"]
     assert (call.backend, call.model, call.input_tokens, call.output_tokens) == ("ollama", "qwen-test", 120, 40)
@@ -93,6 +94,34 @@ def test_ollama_backend_requests_structured_output_at_temperature_zero_without_t
 
 def test_ollama_backend_reports_invalid_output():
     backend = OllamaBackend(Settings(), client=FakeOllama("I think the answer is 42"))
+    with pytest.raises(ModelOutputError):
+        backend.generate(MESSAGES)
+
+
+def test_ollama_stream_assembles_json_and_uses_final_token_counts():
+    content = json.dumps(QUERY)
+    chunks = [
+        {"message": {"content": content[:25]}, "done": False},
+        {"message": {"content": content[25:]}, "done": False},
+        {"message": {"role": "assistant"}, "done": True, "prompt_eval_count": 12, "eval_count": 7},
+    ]
+    client = Mock()
+    client.chat.return_value = iter(chunks)
+    response, call = OllamaBackend(Settings(ollama_stream=True), client=client).generate(MESSAGES)
+    assert client.chat.call_args.kwargs["stream"] is True
+    assert response == parse_response(content)
+    assert (call.input_tokens, call.output_tokens) == (12, 7)
+
+
+@pytest.mark.parametrize("chunks", [
+    [],
+    [{"message": {"content": json.dumps(QUERY)}, "done": False}],
+    [{"message": {"content": ""}, "done": True}],
+])
+def test_ollama_stream_rejects_incomplete_or_empty_output(chunks):
+    client = Mock()
+    client.chat.return_value = iter(chunks)
+    backend = OllamaBackend(Settings(ollama_stream=True), client=client)
     with pytest.raises(ModelOutputError):
         backend.generate(MESSAGES)
 

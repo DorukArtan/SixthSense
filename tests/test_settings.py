@@ -1,6 +1,11 @@
 from rowsetta.settings import Settings
 
 
+def test_settings_repr_omits_gemini_api_key():
+    marker = "synthetic-test-marker"
+    assert marker not in repr(Settings(gemini_api_key=marker))
+
+
 def test_empty_environment_values_fall_back_to_defaults(monkeypatch):
     # .env.example ships `GEMINI_MODEL=`; python-dotenv loads it as an empty string.
     for name in ("ROWSETTA_DB", "ROWSETTA_BACKEND", "OLLAMA_HOST", "OLLAMA_MODEL", "GEMINI_MODEL"):

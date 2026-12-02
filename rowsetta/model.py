@@ -83,6 +83,7 @@ class OllamaBackend:
     def __init__(self, settings: Settings, client: Any = None):
         self.model = settings.ollama_model
         self.host = settings.ollama_host
+        self.stream = settings.ollama_stream
         if client is None:
             import ollama
 
@@ -92,15 +93,27 @@ class OllamaBackend:
     def generate(self, messages: list[dict]) -> tuple[ModelResponse, ModelCall]:
         started = perf_counter()
         # think=False: with thinking on, qwen3:8b took over 60 s on most pilot questions.
-        reply = self.client.chat(
+        result = self.client.chat(
             model=self.model, messages=messages, format=MODEL_RESPONSE_SCHEMA,
-            options={"temperature": 0}, think=False,
+            options={"temperature": 0}, think=False, stream=self.stream,
         )
+        if self.stream:
+            fragments = []
+            for reply in result:
+                fragments.append(reply["message"].get("content") or "")
+                if reply.get("done"):
+                    break
+            else:
+                raise ModelOutputError("Ollama stream ended before the final response.")
+            content = "".join(fragments)
+        else:
+            reply = result
+            content = reply["message"]["content"]
         call = ModelCall(
             self.name, self.model, latency_ms=(perf_counter() - started) * 1000,
             input_tokens=reply.get("prompt_eval_count"), output_tokens=reply.get("eval_count"),
         )
-        return parse_response(reply["message"]["content"]), call
+        return parse_response(content), call
 
 
 class GeminiBackend:

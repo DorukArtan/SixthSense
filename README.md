@@ -8,19 +8,20 @@ SWE015 Introduction to Large Language Models · Final project · Topic 6 (Text-t
 
 ## Setup and run
 
-Requirements: Python 3.11+, [Ollama](https://ollama.com) (for the local model), macOS or Linux.
+On macOS or Linux, install Python 3.11+ with `venv`, `curl`, and `unzip`. Start [Ollama](https://ollama.com) before running the following command from the repository root.
 
 ```bash
-cp .env.example .env        # set GEMINI_API_KEY only if you run method E
-./scripts/setup.sh && streamlit run app.py
+python3 -m venv .venv && . .venv/bin/activate && ./scripts/setup.sh && streamlit run app.py
 ```
+
+For the optional Gemini evaluation (method E), copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
 
 `setup.sh` installs the Python packages, downloads the [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) workbook, builds `data/rowsetta.sqlite` and pulls the local model. Data files and model weights are not stored in this repository.
 
 ## Tests
 
 ```bash
-python -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 ## Repository layout

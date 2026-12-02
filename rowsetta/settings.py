@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,10 +17,11 @@ class Settings:
     ollama_host: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5-coder:7b-instruct-q4_K_M"  # chosen in the 28 Nov pilot (docs/architecture.md)
     gemini_model: str = "gemini-3.5-flash-lite"  # free tier on 29 Nov: 15 RPM, 500 RPD (AI Studio > Rate Limit)
-    gemini_api_key: str | None = None
+    gemini_api_key: str | None = field(default=None, repr=False)
     sql_timeout_s: float = 3.0
     max_rows: int = 200
     model_timeout_s: float = 60.0
+    ollama_stream: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":

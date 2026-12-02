@@ -4,20 +4,19 @@
 
 Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi veya yapay zekâ oturumu içindir. Sonuçların ve görevlerin tamamı [`progress.md`](progress.md)'de; tasarım ve görev sahipleri [`architecture.md`](architecture.md)'de. Buradaki bilgiler o iki belgenin önüne geçmez; çelişki varsa onlar doğrudur.
 
-## 1. Durum: 23 işten 15'i bitti
+## 1. Görev tablosuna göre 23 işten 16'sı bitti
 
 - **Sistem uçtan uca çalışıyor:** Türkçe soru → eşleştirme → prompt → model → doğrulanmış SQL → GBP tablo ve grafik. Belirsiz soruda seçenek düğmeleri, verisi olmayan soruda açıklama var.
 - **Resmi test sonucu (29 Kasım, dondurulmuş set):** A 17/60 · B 24/60 · C 54/60 · D 54/60 · E 59/60. Düzeltme hakkı hiç tetiklenmedi. Hata örneği: T005.
 - **R7 (2 Aralık):** Rowsetta 5/5 doğru; Keystroke-Level Model'e göre Excel 275 sn, Rowsetta 211 sn; görev başına medyan kazanç 14,2 sn.
-- **Testler:** `python -m pytest -q` → 200 geçiyor.
-- **Kod tarafında açık iş yok.** Kalanlar kurulum testi, çizim, sunum, rapor ve teslim.
+- R8 kapsamında macOS ve Ubuntu'da tek komutla temiz kurulum, 207 test ve gerçek yerel modelle tarayıcı kontrolü geçti.
+- R8 düzeltmeleri `claude/great-keller-9lz3qy` dalında. Mimari çizimi, sunum, rapor ve teslim açık.
 
 ## 2. Kalan işler (sırayla)
 
 | # | İş | Kim | Son tarih | Ne gerekiyor |
 | --- | --- | --- | --- | --- |
 | 7 | Excel kaydı (takım, T6, bileşenler) | Herkes | 30 Kas (geçti) | Yapıldı mı, grupta sorulmalı. Repodan görülemiyor. |
-| 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Ara | Ayrıntı aşağıda, 3. bölüm. |
 | 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | Model adı, sağlayıcı, nicemleme (Q4_K_M) ve her parçanın nerede çalıştığı çizimde olmalı. |
 | 19 | Slaytlar + en fazla 2 dk video (R2) | Said | 5 Ara | Videoda iki yeni soru, biri zor; test setinden olmamalı. |
 | 20 | Rapor (9 başlık) + literatür (R4) | Doruk | 6 Ara | En az 5 kaynak (hedef 7), her biri açılıp doğrulanır; KLM kaynağı dahil. |
@@ -27,23 +26,7 @@ Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi vey
 
 ## 3. 17. iş: temiz kurulum testi (R8)
 
-**Hedef:** Repoyu hiç görmemiş bir bilgisayarda README'deki komutlar tek seferde çalışmalı: klonla → `./scripts/setup.sh` → `streamlit run app.py` → yeni bir Türkçe soruya cevap. Ayrıca `python -m pytest -q` geçmeli; repoda anahtar, veri dosyası ya da model ağırlığı olmamalı.
-
-**Bilinen riskler (henüz denenmedi):**
-
-1. `setup.sh` paketleri `python3 -m pip install` ile o anki `python3`'e kurar, sanal ortam kurmaz. Said'in Mac'inde `python3` PlatformIO'nun Python'uydu ve `.venv` gerekti. Homebrew ve yeni Debian/Ubuntu Python'u da sanal ortam dışında `pip install`'ı reddeder ("externally-managed-environment").
-2. README "Python 3.11+" diyor, ama `setup.sh` sürümü kontrol etmiyor.
-3. `curl` ve `unzip` gerekiyor; olmayan sistemde hata mesajı açık değil.
-4. Ollama yoksa betik uyarı verip devam ediyor; uygulama açılır ama D çalışmaz. README bunu söylemeli.
-5. UCI indirme adresi (`UCI_ZIP_URL`) demo öncesi kontrol edilmeli (betikteki not).
-6. README'de kurulum komutu sanal ortam adımı içermiyor; `progress.md`'deki "Nasıl çalıştırılır" içeriyor. İkisi aynı olmalı.
-
-**Önerilen sıra:**
-
-1. Yeni bir klasöre temiz klon al (mevcut `data/` ve `.venv` kullanılmamalı), README'yi harfiyen izle, her hatayı not et.
-2. Bulunan sorunları en küçük değişiklikle düzelt (örneğin `setup.sh` sanal ortam yoksa `.venv` kurup onu kullansın). Test edilebilen her davranış için önce başarısız test yaz.
-3. Mümkünse ikinci bir temiz ortamda tekrar dene: Doruk'un bilgisayarı ya da bir Linux konteyneri.
-4. Sonucu `progress.md` (görev tablosu, teslim kontrol listesi, risk 4) ve `architecture.md` (17. satır) içine yaz; `ai-usage.md`'ye satır ekle.
+**2 Aralık'ta tamamlandı.** README komutu sanal ortamı oluşturup kurulumu çalıştırıyor. Yerel düzeltmelerle her iki tarayıcı testinde de SQL, tablo ve çubuk grafik göründü. Tablodaki Finlandiya ve İsveç tutarları SQLite sorgusuyla doğrulandı. Tek denemede sonucun görünmesi macOS'ta 25,44 sn, yalnız CPU kullanan Ubuntu sanal makinesinde 405,13 sn sürdü. [Ortamlar ve ölçüm](progress.md#temiz-kurulum-r8-2-aralık)
 
 ## 4. Değiştirilmemesi gerekenler
 
@@ -55,7 +38,7 @@ Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi vey
 
 ## 5. Açık konular
 
-1. **Çalışma GitHub'da değil.** Bu belgeyle birlikte 37 commit `claude/great-keller-9lz3qy` dalında, sadece Said'in Mac'inde ve eski Claude oturumunda var. Mac'ten push edilip `main`'e PR açılmalı; ekip ancak o zaman görür.
+1. Teslimde, doğrulanan kurulum ve Ollama düzeltmelerini içeren dalın bağlantısı kullanılmalı.
 2. **Sonuç dosyaları repoda yok.** `eval/results/` `.gitignore`'da; resmi A–E çalıştırmasının (`*_20261129*.csv`) ve R7 ölçümünün (`eval/excel_study/results/D_20261202*.csv`) CSV'leri sadece Said'in Mac'inde. R6 "sayılar `eval/results/`'tan" diyor; değerlendiren kişi doğrulayabilsin diye bu resmi CSV'lerin repoya eklenmesi düşünülmeli (ekip kararı).
 3. **Yapay zekânın payı büyük ve aynı yerde toplanmış:** test seti, kontrolü, eşleştirme ve prompt aynı asistanla yazıldı. `ai-usage.md`'de kayıtlı; her üye bu parçaları açıklayabilmeli.
 4. **`types.py` sözleşmesi genişledi** (`LinkedQuestion.unsupported`, `options`; `Answer.options`). Ekibe duyurulmalı.
@@ -71,10 +54,8 @@ Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi vey
 ## 7. Sık kullanılan komutlar
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-./scripts/setup.sh                       # paketler, UCI verisi, SQLite, yerel model
-streamlit run app.py                     # arayüz (Ollama açık olmalı)
-python -m pytest -q                      # 200 test
+python3 -m venv .venv && . .venv/bin/activate && ./scripts/setup.sh && streamlit run app.py
+.venv/bin/python -m pytest -q            # 207 test
 python eval/run.py --method D            # test setinde D; E için .env'de GEMINI_API_KEY
 python eval/summarize.py                 # sonuç tablosu
 python eval/run.py --method D --questions eval/excel_study/tasks.jsonl --output-dir eval/excel_study/results

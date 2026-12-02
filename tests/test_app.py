@@ -1,5 +1,7 @@
 from pathlib import Path
+from unittest.mock import Mock
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from rowsetta import pipeline
@@ -15,6 +17,19 @@ def submit(monkeypatch, result):
     app.text_input[0].input(QUESTION)
     app.button[0].click().run()
     return app
+
+
+@pytest.mark.parametrize(("backend", "timeout_s"), [("ollama", 120), ("gemini", 60)])
+def test_app_allows_extra_time_for_local_model_startup(monkeypatch, backend, timeout_s):
+    monkeypatch.setenv("ROWSETTA_BACKEND", backend)
+    answer = Mock(return_value=Answer("ok", QUESTION))
+    monkeypatch.setattr(pipeline, "answer", answer)
+    app = AppTest.from_file(str(APP)).run()
+    app.text_input[0].input(QUESTION)
+    app.button[0].click().run()
+    settings = answer.call_args.args[1]
+    assert settings.model_timeout_s == timeout_s
+    assert settings.ollama_stream == (backend == "ollama")
 
 
 def test_a_single_total_is_shown_as_a_gbp_value_card(monkeypatch):

@@ -296,7 +296,11 @@ SixthSense/
     └── archive/gpt-architecture-draft.md
 ```
 
-**Tek çalıştırma komutu (R8):** `./scripts/setup.sh && streamlit run app.py`. Excel dosyası (22,6 MB) ve model ağırlıkları repoya konmaz; `setup.sh` indirir.
+R8 için Ollama açıkken repo kökünde şu komut çalıştırılır. Kurulum Excel dosyasını (22,6 MB) ve model ağırlıklarını indirir.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && ./scripts/setup.sh && streamlit run app.py
+```
 
 ### Çalışma kuralları
 
@@ -370,7 +374,7 @@ Kontrol noktaları: 28 Kasım aktarım ✅ · 30 Kasım ilk uçtan uca akış �
 - [ ] **R5 Alternatifler:** A–E karşılaştırma tablosu, model seçimi gerekçesi dahil
 - [ ] **R6 Sonuçlar:** test seti dondurulmuş, tüm sayılar `eval/results/` dosyalarından
 - [ ] **R7 Kazanç:** Excel karşılaştırması, hesap yöntemiyle
-- [ ] **R8 Repo:** README, tek komut, `requirements.txt`, anahtar ve ağırlık yok; temiz bir bilgisayarda denendi
+- [x] **R8 Repo.** Teslimde README, tek kurulum komutu ve `requirements.txt` bulunmalı. Anahtarlar ve model ağırlıkları Git dışında tutulmalı. Temiz kurulum ve tarayıcı testi macOS ve Ubuntu'da geçti. Doğrulanan sürüm `claude/great-keller-9lz3qy` dalında.
 - [ ] **R9 Rol tablosu:** raporda ve Excel'le aynı
 - [ ] **R10 AI kullanımı:** raporda tablo + sunumda tek slayt
 - [ ] **Rapor:** 9 başlık sırasıyla, en az bir hata örneği
@@ -412,7 +416,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 14 | ✅ Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; geliştirme setinde E: 20/20 (prompt 1.4) | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
 | 15 | ✅ Excel karşılaştırması (R7), Keystroke-Level Model ile (2 Aralık; "Excel karşılaştırması" bölümü): 5/5 doğru, Excel 275 sn → Rowsetta 211 sn, görev başına medyan kazanç 14,2 sn | Muhammed Said Tosun (Nilsu Kına'nın yerine) | 6 | 3 Aralık |
 | 16 | ✅ Rapor için yanlış cevap örneği ve nedeni (29 Kasım; hata analizi, önerilen örnek T005) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 13 | 3 Aralık |
-| 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
+| 17 | ✅ 2 Aralık'ta macOS ve Ubuntu'da temiz kurulum, 207 test ve yerel modelle tarayıcı kontrolü geçti. [R8 sonuçları](progress.md#temiz-kurulum-r8-2-aralık) | Mehmet Doruk Artan | 13 | 4 Aralık |
 | 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 13 | 5 Aralık |
 | 20 | Rapor (9 başlık) ve literatür; her kaynak açılıp doğrulanır (R4) | Mehmet Doruk Artan | 13, 15 | 6 Aralık |
