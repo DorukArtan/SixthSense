@@ -4,20 +4,19 @@
 
 Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi veya yapay zekâ oturumu içindir. Sonuçların ve görevlerin tamamı [`progress.md`](progress.md)'de; tasarım ve görev sahipleri [`architecture.md`](architecture.md)'de. Buradaki bilgiler o iki belgenin önüne geçmez; çelişki varsa onlar doğrudur.
 
-## 1. Görev tablosuna göre 23 işten 16'sı bitti
+## 1. Görev tablosuna göre 23 işten 17'si bitti
 
 - **Sistem uçtan uca çalışıyor:** Türkçe soru → eşleştirme → prompt → model → doğrulanmış SQL → GBP tablo ve grafik. Belirsiz soruda seçenek düğmeleri, verisi olmayan soruda açıklama var.
 - **Resmi test sonucu (29 Kasım, dondurulmuş set):** A 17/60 · B 24/60 · C 54/60 · D 54/60 · E 59/60. Düzeltme hakkı hiç tetiklenmedi. Hata örneği: T005.
 - **R7 (2 Aralık):** Rowsetta 5/5 doğru; Keystroke-Level Model'e göre Excel 275 sn, Rowsetta 211 sn; görev başına medyan kazanç 14,2 sn.
 - R8 kapsamında macOS ve Ubuntu'da tek komutla temiz kurulum, 207 test ve gerçek yerel modelle tarayıcı kontrolü geçti.
-- R8 düzeltmeleri `claude/great-keller-9lz3qy` dalında. Mimari çizimi, sunum, rapor ve teslim açık.
+- R8 düzeltmeleri (`463d077`) ve 18. görevin [mimari çizimi](rowsetta-mimari.svg) `claude/great-keller-9lz3qy` dalında. Raporun 4. bölümünde ve sunumda bu çizim kullanılabilir.
 
 ## 2. Kalan işler (sırayla)
 
 | # | İş | Kim | Son tarih | Ne gerekiyor |
 | --- | --- | --- | --- | --- |
 | 7 | Excel kaydı (takım, T6, bileşenler) | Herkes | 30 Kas (geçti) | Yapıldı mı, grupta sorulmalı. Repodan görülemiyor. |
-| 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | Model adı, sağlayıcı, nicemleme (Q4_K_M) ve her parçanın nerede çalıştığı çizimde olmalı. |
 | 19 | Slaytlar + en fazla 2 dk video (R2) | Said | 5 Ara | Videoda iki yeni soru, biri zor; test setinden olmamalı. |
 | 20 | Rapor (9 başlık) + literatür (R4) | Doruk | 6 Ara | En az 5 kaynak (hedef 7), her biri açılıp doğrulanır; KLM kaynağı dahil. |
 | 21 | Rol tablosu (R9) | Doruk | 6 Ara | Excel kaydıyla aynı olmalı. |
@@ -38,7 +37,7 @@ Bu belge, 28 Kasım – 2 Aralık arasındaki çalışmayı devralacak kişi vey
 
 ## 5. Açık konular
 
-1. Teslimde, doğrulanan kurulum ve Ollama düzeltmelerini içeren dalın bağlantısı kullanılmalı.
+1. Teslimde R8 düzeltmelerini ve R3 çizimini içeren `claude/great-keller-9lz3qy` dalının bağlantısı kullanılmalı.
 2. **Sonuç dosyaları repoda yok.** `eval/results/` `.gitignore`'da; resmi A–E çalıştırmasının (`*_20261129*.csv`) ve R7 ölçümünün (`eval/excel_study/results/D_20261202*.csv`) CSV'leri sadece Said'in Mac'inde. R6 "sayılar `eval/results/`'tan" diyor; değerlendiren kişi doğrulayabilsin diye bu resmi CSV'lerin repoya eklenmesi düşünülmeli (ekip kararı).
 3. **Yapay zekânın payı büyük ve aynı yerde toplanmış:** test seti, kontrolü, eşleştirme ve prompt aynı asistanla yazıldı. `ai-usage.md`'de kayıtlı; her üye bu parçaları açıklayabilmeli.
 4. **`types.py` sözleşmesi genişledi** (`LinkedQuestion.unsupported`, `options`; `Answer.options`). Ekibe duyurulmalı.

@@ -2,7 +2,7 @@
 
 26 Kasım 2026 · SixthSense · SWE015 Topic 6 (Text-to-SQL)
 
-Rowsetta, Türkçe sorulan satış sorularını doğrulanmış SQL'e çevirip sonucu tablo ve grafikle gösteren, tamamen demo bilgisayarında çalışan bir uygulama. Teslim: 6 Aralık 2026, 23.59.
+Rowsetta, Türkçe satış sorularını SQL'e çevirir ve sonuçları tablo veya grafikle gösterir. Varsayılan kurulum demo bilgisayarında çalışır. Gemini seçilirse model isteği Google'a gider. Teslim: 6 Aralık 2026, 23.59.
 
 Bu dosya ekibin ortak dokümanının repo kopyasıdır. Görev dağılımı eklenince güncellenecek.
 
@@ -37,46 +37,19 @@ Kapsam dışı: stok, alış maliyeti, kâr marjı ve müşteri bazlı sorular. 
 
 ## Mimari
 
-Model sadece SQL yazar; tüm sayıları salt okunur SQLite hesaplar. Demo sırasında internet gerekmez; sadece kurulum ve E yöntemi (Gemini) dışarı çıkar.
+![Rowsetta çalışma düzeni. Türkçe soru, seçilen model üzerinden doğrulamaya ve yerel SQLite sonucuna ulaşır.](rowsetta-mimari.svg)
 
-```mermaid
-flowchart TD
-    subgraph HOST["Demo bilgisayarı (MacBook)"]
-        Q["1 Soru · app.py (Streamlit)"]
-        subgraph PIPE["pipeline.py · sıra + tek düzeltme hakkı"]
-            L["2 Eşleştirme · linking.py"]
-            P["3 Prompt · prompts.py"]
-            M["4 Model · model.py<br/>query · clarify · unsupported"]
-            V["5 Kontrol · sql.py<br/>SQLGlot tek SELECT + EXPLAIN"]
-            X["6 Çalıştırma · sql.py<br/>salt okunur · 3 sn · 200 satır"]
-            R["7 Sunum · present.py"]
-        end
-        S["8 Ekran · app.py<br/>SQL, parametreler, tablo, grafik, süre"]
-        G[("Türkçe sözlük<br/>config/glossary_tr.json")]
-        O["Ollama sunucusu<br/>yerel model · Q4_K_M"]
-        DB[("SQLite<br/>data/rowsetta.sqlite")]
-        IMP["Aktarım betiği<br/>scripts/import_uci.py"]
-    end
-    subgraph NET["İnternet (kurulum ve E yöntemi)"]
-        REG["Ollama kayıt"]
-        GEM["Gemini API"]
-        UCI["UCI Online Retail (Excel)"]
-    end
-    Q --> L --> P --> M --> V --> X --> R --> S
-    G --> L
-    M <--> O
-    M -. sadece E .-> GEM
-    X <--> DB
-    V -. "hata → tek düzeltme" .-> M
-    X -. "hata → tek düzeltme" .-> M
-    IMP -->|yazar| DB
-    UCI --> IMP
-    REG --> O
-```
+[Çizimi tam boy aç · SVG](rowsetta-mimari.svg)
+
+**Yerel demo (D).** Tarayıcı soruyu Streamlit'e gönderir. Akış denetleyicisi Türkçe sözlüğü kullanarak ölçü, ülke, dönem ve ürün ipuçlarını çıkarır. Açıklama gerektiğinde kullanıcı ölçü veya yılı seçip aynı soruyla devam edebilir. Model çağrısı gerektiğinde Ollama, demo bilgisayarında `qwen2.5-coder:7b-instruct-q4_K_M` modelini çalıştırır. Kurulu ağırlıkların biçimi GGUF, nicemlemesi Q4_K_M'dir. [Akış denetleyicisi](../rowsetta/pipeline.py) · [Model ayarları](../rowsetta/settings.py) · [Qwen model kartı](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)
+
+**Bulut seçeneği (E).** Model istemcisi Google'ın `gemini-3.5-flash-lite` API'sine soruyu, şemayı, kuralları, eşleştirme ipuçlarını ve en çok dört geliştirme örneğini gönderir. Düzeltme isteğine önceki SQL ve hata mesajı da eklenir. Modelin iç sayısal hassasiyeti API yanıtında belirtilmez. Veri tabanı, sorgu yürütme ve sonuç satırları demo bilgisayarında kalır. [Prompt oluşturma](../rowsetta/prompts.py) · [Ollama ve Gemini istemcileri](../rowsetta/model.py)
+
+**SQL ve sonuç.** Modelin `query` yanıtı SQL ve parametreleri taşır. SQLGlot ve SQLite `EXPLAIN` denetimlerinden geçen sorgu salt okunur bağlantıda çalışır. D ve E'de ilk sözdizimi, sütun veya parametre hatası aynı modele bir kez geri gider. İkinci sorgu da aynı denetimlerden geçer. Politika reddi veya süre aşımı hata yanıtıyla sonuçlanır. `clarify` ve `unsupported` yanıtlarını arayüz doğrudan gösterir. [SQL yürütücüsü](../rowsetta/sql.py) · [Yanıt türleri](../rowsetta/types.py) · [Sonuç sunumu](../rowsetta/present.py)
 
 ## Bileşenler ve arayüzler
 
-Her modülün tek bir sahibi var ve modüller birbirine sadece `rowsetta/types.py` içindeki veri sınıflarıyla bağlanıyor. Bu sınıflar ilk gün yazılır, herkes diğerlerinin sahte (stub) sürümüyle paralel çalışır.
+Arayüz ve B–E değerlendirmeleri aynı akış denetleyicisini çağırır. A yöntemi sorguyu `eval/templates.py` içindeki şablonlardan üretir. Modüller soru, model yanıtı ve sorgu sonucunu aşağıdaki türlerle aktarır.
 
 | # | Bileşen | Dosya | Girdi → çıktı | Bağımlı olduğu |
 | --- | --- | --- | --- | --- |
@@ -123,10 +96,10 @@ GPT paketindeki iki tablolu şema korunuyor; tek ekleme ürün olmayan kodları 
 
 ## Sorgu akışı
 
-Model sadece SQL taslağı yazar; her sayıyı SQLite hesaplar ve ekranda yalnızca gerçekten çalışan sorgu gösterilir.
+Model bir SQL taslağı, açıklama isteği veya kapsam dışı yanıtı üretebilir. Tablodaki sayıları SQLite hesaplar.
 
 1. **Eşleştirme:** `linking.py`, sözlükle ölçüyü, ülkeleri ve dönemi bulur. Ölçü belirsizse ("en çok satan" = adet mi tutar mı?) modele gitmeden açıklama sorusu döner.
-2. **Prompt:** Şema özeti, ölçü tanımları, eşleşen değerler ve geliştirme setinden 3–5 örnek. Test soruları asla örnek olarak konmaz.
+2. **Prompt:** Şema, ölçü tanımları, eşleşen değerler ve geliştirme setinden en fazla dört örnek. Test soruları asla örnek olarak konmaz.
 3. **Model:** Ollama structured output (ya da Gemini JSON modu), sıcaklık 0. Yanıt `MODEL_RESPONSE_SCHEMA`'ya uymak zorunda.
 4. **Doğrulama:** SQLGlot (`dialect="sqlite"`) ile tek ifade, sadece `SELECT` ya da `WITH … SELECT`, tablolar sadece `sales` ve `products`. Ardından SQLite `EXPLAIN` ile hazırlanır; bilinmeyen sütun burada yakalanır. Parametre adları SQL'dekilerle eşleşmeli.
 5. **Çalıştırma:** `file:...?mode=ro` + `PRAGMA query_only=ON`, 3 saniye süre sınırı (progress handler), en fazla 201 satır çekilir (200 gösterilir, 201. satır "kesildi" işareti).
@@ -147,7 +120,7 @@ Model sadece SQL taslağı yazar; her sayıyı SQLite hesaplar ve ekranda yalnı
 | --- | --- | --- |
 | `ok` | Sorgu çalıştı, satır var | Soru, SQL, parametreler, tablo, grafik, süre |
 | `empty` | Sorgu çalıştı, satır yok | SQL, sütun başlıklarıyla boş tablo, "Bu filtrelerle kayıt bulunamadı" |
-| `clarify` | Ölçü ya da dönem belirsiz | Tek Türkçe soru + seçenek düğmeleri |
+| `clarify` | Ölçü ya da dönem belirsiz | Türkçe açıklama sorusu, sözlük eşleştirmesi seçenek ürettiğinde seçim düğmeleri |
 | `unsupported` | Veride olmayan bilgi (maliyet, kâr, stok) | Eksik bilginin adı |
 | `error` | İkinci hata, süre aşımı, model kapalı | Kısa hata açıklaması + denenen SQL |
 
@@ -369,7 +342,7 @@ Kontrol noktaları: 28 Kasım aktarım ✅ · 30 Kasım ilk uçtan uca akış �
 - [ ] **Kayıt:** Excel'de takım, T6 konusu ve her üyenin teknik bileşeni girildi, Status "Complete" (30 Kasım 23.59)
 - [ ] **R1 Uygulama:** Streamlit, yazılan yeni soruya cevap veriyor
 - [ ] **R2 Canlı demo:** videoda ve sunumda iki farklı yeni soru, biri zor
-- [ ] **R3 Mimari çizimi:** çalışan koddan yeniden çizildi; model adı, sağlayıcı, nicemleme ve her parçanın nerede çalıştığı üzerinde
+- [x] **R3 Mimari çizimi.** [Güncel çizim](rowsetta-mimari.svg) modelleri, çalışma yerlerini, dış hizmetleri ve SQL akışını gösterir.
 - [ ] **R4 Literatür:** en az 5 kaynak (hedef 7), her biri açılıp doğrulandı
 - [ ] **R5 Alternatifler:** A–E karşılaştırma tablosu, model seçimi gerekçesi dahil
 - [ ] **R6 Sonuçlar:** test seti dondurulmuş, tüm sayılar `eval/results/` dosyalarından
@@ -417,7 +390,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 15 | ✅ Excel karşılaştırması (R7), Keystroke-Level Model ile (2 Aralık; "Excel karşılaştırması" bölümü): 5/5 doğru, Excel 275 sn → Rowsetta 211 sn, görev başına medyan kazanç 14,2 sn | Muhammed Said Tosun (Nilsu Kına'nın yerine) | 6 | 3 Aralık |
 | 16 | ✅ Rapor için yanlış cevap örneği ve nedeni (29 Kasım; hata analizi, önerilen örnek T005) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 13 | 3 Aralık |
 | 17 | ✅ 2 Aralık'ta macOS ve Ubuntu'da temiz kurulum, 207 test ve yerel modelle tarayıcı kontrolü geçti. [R8 sonuçları](progress.md#temiz-kurulum-r8-2-aralık) | Mehmet Doruk Artan | 13 | 4 Aralık |
-| 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
+| 18 | ✅ 2 Aralık · [Çalışan kodun mimari çizimi (R3)](rowsetta-mimari.svg) | Muhammed Said Tosun | 6 | 4 Aralık |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Muhammed Said Tosun | 13 | 5 Aralık |
 | 20 | Rapor (9 başlık) ve literatür; her kaynak açılıp doğrulanır (R4) | Mehmet Doruk Artan | 13, 15 | 6 Aralık |
 | 21 | Rol tablosu, Excel kaydıyla aynı (R9) | Mehmet Doruk Artan | 7 | 6 Aralık |

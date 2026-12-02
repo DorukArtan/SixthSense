@@ -6,6 +6,8 @@ SWE015 Introduction to Large Language Models · Final project · Topic 6 (Text-t
 
 > Status (30 November 2026): working end to end; on the frozen 72-question test set the local pipeline answers 54/60 and the Gemini variant 59/60. See [`docs/progress.md`](docs/progress.md) for results and remaining work, and [`docs/architecture.md`](docs/architecture.md) for the design and owners.
 
+[Architecture diagram (SVG)](docs/rowsetta-mimari.svg)
+
 ## Setup and run
 
 On macOS or Linux, install Python 3.11+ with `venv`, `curl`, and `unzip`. Start [Ollama](https://ollama.com) before running the following command from the repository root.

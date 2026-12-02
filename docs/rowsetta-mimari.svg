@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010" role="img" aria-labelledby="title desc" lang="tr">
+  <title id="title">Rowsetta sistem mimarisi</title>
+  <desc id="desc">Türkçe soru Streamlit formundan sözlük eşleştirmesine, prompt ve model istemcisine gider. Varsayılan yerel model Ollama ile Q4_K_M nicemlemeli Qwen2.5-Coder-7B-Instruct, isteğe bağlı bulut modeli Google Gemini 3.5 Flash-Lite'tır. SQL ve parametreler doğrulanır, yerel SQLite veritabanında salt okunur çalıştırılır. D ve E bir kez düzeltme isteyebilir. Sonuç tablo ve uygun grafikle tarayıcıya gelir. Belirsiz ve kapsam dışı istekler ayrı yanıt yolunu izler. UCI veri aktarımı, model indirme ve yerel değerlendirme aracı alt bölümde gösterilir.</desc>
+  <defs>
+    <marker id="flow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 4 0 8Z" fill="#176751"/></marker>
+    <marker id="service" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 4 0 8Z" fill="#415993"/></marker>
+    <marker id="alternate" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 10 4 0 8Z" fill="#94511c"/></marker>
+    <style>
+      text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #142e2b; }
+      .title { font-size: 45px; font-weight: 700; letter-spacing: -1.6px; }
+      .meta { font-size: 16px; font-weight: 600; fill: #51655e; }
+      .section { font-size: 25px; font-weight: 700; letter-spacing: -.55px; }
+      .heading { font-size: 25px; font-weight: 650; letter-spacing: -.55px; }
+      .body { font-size: 19px; }
+      .note { font-size: 17px; fill: #3f5752; }
+      .path { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 15px; fill: #38534c; }
+      .label { font-size: 15px; font-weight: 650; }
+      .tag { font-size: 15px; font-weight: 700; letter-spacing: .65px; }
+      .panel { fill: #f6f9f7; stroke: #c5d8cd; stroke-width: 1.5; }
+      .card { fill: #fff; stroke: #abc7ba; stroke-width: 1.5; }
+      .line { fill: none; stroke: #176751; stroke-width: 2.5; stroke-linejoin: round; marker-end: url(#flow); }
+      .branch { fill: none; stroke: #94511c; stroke-width: 2; stroke-dasharray: 6 5; stroke-linejoin: round; marker-end: url(#alternate); }
+      .request { fill: none; stroke: #415993; stroke-width: 2.3; stroke-linejoin: round; marker-start: url(#service); marker-end: url(#service); }
+      .brown { fill: #804510; } .blue { fill: #364d83; } .green { fill: #176751; }
+    </style>
+  </defs>
+  <rect width="1600" height="1010" fill="#ffffff"/>
+  <text x="42" y="70" class="title">Rowsetta sistem mimarisi</text>
+  <text x="1558" y="65" text-anchor="end" class="meta">SixthSense · SWE015 / T6</text>
+
+  <!-- Each arrow joins two visible components. A double arrow is one request and its response. -->
+  <rect class="panel" x="40" y="101" width="944" height="673" rx="16"/>
+  <rect x="1007" y="101" width="553" height="673" rx="16" fill="#f6f7fc" stroke="#ccd3e2" stroke-width="1.5"/>
+  <text x="66" y="143" class="section">Demo bilgisayarı</text>
+  <text x="66" y="171" class="note">Streamlit ve Python · Akışı pipeline.py yönetir.</text>
+  <text x="1034" y="143" class="section">Model sağlayıcıları</text>
+  <text x="1034" y="171" class="note">İstemci seçilen sağlayıcıya bağlanır.</text>
+
+  <g aria-label="Ana sorgu akışı">
+    <path class="line" d="M372 258 H469"/>
+    <path class="line" d="M796 314 V397"/>
+    <path class="line" d="M570 522 V619"/>
+    <path class="line" d="M472 682 H375"/>
+    <text x="421" y="245" text-anchor="middle" class="label green">soru</text>
+    <text x="808" y="362" class="label green">eşleşmeler</text>
+    <text x="583" y="579" class="label green">SQL + parametreler</text>
+    <text x="423" y="667" text-anchor="middle" class="label green">satırlar</text>
+  </g>
+  <g aria-label="Açıklama, kapsam dışı ve tek SQL düzeltmesi">
+    <path class="branch" d="M521 314 V348 H301 V397"/>
+    <path class="branch" d="M134 400 V317"/>
+    <path class="branch" d="M472 465 H375"/>
+    <path class="branch" d="M870 622 V525"/>
+    <path class="branch" d="M510 622 V572 H375"/>
+    <text x="146" y="365" class="label brown">seçenek varsa tekrar</text>
+    <text x="859" y="556" text-anchor="end" class="label brown">D/E · tek düzeltme</text>
+    <text x="859" y="580" text-anchor="end" class="label brown">ilk SQL + hata</text>
+  </g>
+  <g aria-label="Model istekleri ve yanıtları">
+    <path class="request" d="M950 431 H973 V285 H1030"/>
+    <path class="request" d="M950 491 H992 V529 H1030"/>
+  </g>
+
+  <g id="question">
+    <rect class="card" x="66" y="202" width="306" height="112" rx="9"/>
+    <text x="86" y="234" class="heading">Soru formu</text>
+    <text x="86" y="263" class="body">Tarayıcıdan Türkçe soru</text>
+    <text x="86" y="291" class="path">Streamlit · app.py</text>
+  </g>
+  <g id="linking">
+    <rect class="card" x="472" y="202" width="478" height="112" rx="9"/>
+    <text x="493" y="234" class="heading">Türkçe sözlükle eşleştirme</text>
+    <text x="493" y="263" class="body">Ölçü, dönem, ülke ve ürün ipuçları</text>
+    <text x="493" y="291" class="path">linking.py · config/glossary_tr.json</text>
+  </g>
+  <g id="clarification">
+    <rect x="66" y="400" width="306" height="122" rx="9" fill="#fff7eb" stroke="#cfad81" stroke-width="1.5"/>
+    <text x="86" y="434" class="heading brown">Açıklama / kapsam dışı</text>
+    <text x="86" y="463" class="body">Ölçü veya yıl için seçim,</text>
+    <text x="86" y="489" class="body">eksik veri için açıklama.</text>
+  </g>
+  <g id="model-client">
+    <rect class="card" x="472" y="400" width="478" height="122" rx="9"/>
+    <text x="493" y="434" class="heading">Prompt ve model istemcisi</text>
+    <text x="493" y="463" class="body">Soru, şema, kurallar ve geliştirme örnekleri</text>
+    <text x="493" y="492" class="path">prompts.py · model.py</text>
+  </g>
+  <g id="result">
+    <rect class="card" x="66" y="622" width="306" height="132" rx="9"/>
+    <text x="86" y="656" class="heading">Tarayıcıda sonuç</text>
+    <text x="86" y="685" class="body">SQL, parametreler ve tablo</text>
+    <text x="86" y="711" class="note">GBP · çubuk, çizgi veya kart</text>
+    <text x="86" y="737" class="path">present.py · app.py</text>
+  </g>
+  <g id="sql-error">
+    <rect x="66" y="543" width="306" height="60" rx="9" fill="#fff7eb" stroke="#cfad81" stroke-width="1.5"/>
+    <text x="86" y="567" class="label brown">SQL hata mesajı</text>
+    <text x="86" y="590" class="note">Kural ihlali, süre aşımı veya son hata</text>
+  </g>
+  <g id="sql">
+    <rect class="card" x="472" y="622" width="478" height="132" rx="9"/>
+    <text x="493" y="655" class="heading">SQL denetimi ve çalıştırma</text>
+    <text x="493" y="684" class="body">SQLGlot · tek SELECT · parametreli EXPLAIN</text>
+    <text x="493" y="710" class="note">SQLite · salt okunur · sales, products</text>
+    <text x="493" y="736" class="path">sql.py · 3 sn · en fazla 200 satır</text>
+  </g>
+
+  <g id="local-model">
+    <rect x="1034" y="202" width="499" height="172" rx="9" fill="#fff" stroke="#9bbcac" stroke-width="1.5"/>
+    <text x="1057" y="234" class="tag green">D · YEREL / VARSAYILAN</text>
+    <text x="1057" y="271" class="heading">Qwen2.5-Coder-7B-Instruct</text>
+    <text x="1057" y="305" class="body">Qwen · açık ağırlıklar · GGUF / Q4_K_M</text>
+    <text x="1057" y="340" class="note">Ollama, demo bilgisayarında çalışır.</text>
+  </g>
+  <g id="cloud-model">
+    <rect x="1034" y="445" width="499" height="172" rx="9" fill="#fff" stroke="#adb9d5" stroke-width="1.5"/>
+    <text x="1057" y="477" class="tag blue">E · GOOGLE BULUTU / İSTEĞE BAĞLI</text>
+    <text x="1057" y="514" class="heading">Gemini 3.5 Flash-Lite</text>
+    <text x="1057" y="548" class="path">Google API · gemini-3.5-flash-lite</text>
+    <text x="1057" y="582" class="note">API, modelin sayısal hassasiyetini bildirmiyor.</text>
+  </g>
+  <g id="contract">
+    <text x="1035" y="672" class="heading">Model yanıtı</text>
+    <text x="1035" y="702" class="body">Yapılandırılmış JSON üç türden birini taşır.</text>
+    <text x="1035" y="733" class="path">query  /  clarify  /  unsupported</text>
+  </g>
+
+  <g id="setup">
+    <rect x="40" y="798" width="839" height="180" rx="13" fill="#f7f8f5" stroke="#d1d8ce" stroke-width="1.5"/>
+    <text x="66" y="835" class="section">Kurulum ve veri aktarımı</text>
+    <text x="66" y="869" class="body">UCI Online Retail (Excel) → import_uci.py → yerel SQLite</text>
+    <text x="66" y="899" class="note">db/schema.sql + ürün kodu listesi → rowsetta.sqlite ve import_report.json</text>
+    <text x="66" y="936" class="note">setup.sh, Python paketlerini kurar ve Ollama kaydından Qwen ağırlıklarını indirir.</text>
+  </g>
+  <g id="evaluation">
+    <rect x="900" y="798" width="660" height="180" rx="13" fill="#f7f8f5" stroke="#d1d8ce" stroke-width="1.5"/>
+    <text x="925" y="835" class="section">Değerlendirme</text>
+    <text x="925" y="869" class="body">Dondurulmuş sorular → A–E → referansla karşılaştırma</text>
+    <text x="925" y="899" class="note">A şablon · B doğrudan · C sözlük · D düzeltme · E Gemini</text>
+    <text x="925" y="936" class="path">eval/run.py → eval/results/*.csv  (yerel)</text>
+  </g>
+</svg>

@@ -9,9 +9,9 @@ Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alınd�
 - **Sistem uçtan uca çalışıyor.** Streamlit'te Türkçe soru → doğrulanmış SQL → GBP tablo ve grafik; belirsiz sorularda seçenek düğmeleri, verisi olmayan sorularda açıklama. İlk uçtan uca akış 28 Kasım'da, hedeften (30 Kasım) iki gün önce çalıştı.
 - **Resmi test sonucu:** dondurulmuş 72 soruluk test setinde yerel Rowsetta (D) %90, Gemini ile (E) %98,3 doğruluk. Kazancın neredeyse tamamı Türkçe eşleştirmeden (B → C: %40 → %90).
 - **Excel karşılaştırması (R7):** 5 görevin 5'ini Rowsetta doğru cevapladı. Keystroke-Level Model'e göre Excel'de 275 sn süren iş Rowsetta'da 211 sn; görev başına medyan kazanç 14,2 sn.
-- Görev tablosuna göre **23 işten 16'sı bitti**. Temiz kurulum macOS ve Ubuntu'da doğrulandı. R8 düzeltmeleri `claude/great-keller-9lz3qy` dalında.
+- Görev tablosuna göre **23 işten 17'si bitti**. Temiz kurulum macOS ve Ubuntu'da doğrulandı. R8 düzeltmeleri `463d077` commit'iyle yayımlandı.
 - **Kontrol edilmeli:** Excel kaydının (7. iş) son günü 30 Kasım'dı; yapıldığı repodan görülemiyor.
-- 4 Aralık kod dondurması için mimari çizimi bekleniyor.
+- 4 Aralık kod dondurması için hazırlanan [mimari çizim](rowsetta-mimari.svg) `claude/great-keller-9lz3qy` dalında.
 
 ## Görevler: hangisi tamam, hangisi kalan
 
@@ -36,14 +36,14 @@ Numaralar `architecture.md` içindeki "Sıradaki işler" tablosuyla aynıdır. �
 | 15 | Excel karşılaştırması (R7), KLM | Said (Nilsu yerine) | 3 Ara | ✅ 2 Ara · 5/5 doğru, medyan kazanç 14,2 sn |
 | 16 | Rapor için hata örneği | Said (Doruk yerine) | 3 Ara | ✅ 29 Kas · T005 |
 | 17 | Temiz bilgisayarda tek komutla kurulum (R8) | Doruk | 4 Ara | ✅ 2 Ara · macOS ve Ubuntu'da gerçek modelle tarayıcı kontrolü ve 207 test geçti. |
-| 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | ⏳ |
+| 18 | Mimari çizimi, çalışan koddan (R3) | Said | 4 Ara | ✅ 2 Ara · [Bileşenler ve veri akışı](rowsetta-mimari.svg) |
 | 19 | Slaytlar ve en fazla 2 dakikalık video (R2) | Said | 5 Ara | ⏳ |
 | 20 | Rapor (9 başlık) ve literatür doğrulama (R4) | Doruk | 6 Ara | ⏳ |
 | 21 | Rol tablosu (R9) | Doruk | 6 Ara | ⏳ |
 | 22 | `ai-usage.md`'deki "TBD"ler (R10) | Herkes | 6 Ara | ⏳ |
 | 23 | Teslim: rapor, sunum, video, repo linki | Herkes, kendi hesabından | 6 Ara 23.59 | ⏳ |
 
-Görev tablosuna göre 16 iş tamamlandı. Listenin dışında bitenler: kod incelemesindeki 9 hatanın düzeltilmesi, "satılan adet"in net olarak yeniden tanımlanması, sonuç özeti betiği, bu rapor.
+Görev tablosuna göre 17 iş tamamlandı. Listenin dışında bitenler: kod incelemesindeki 9 hatanın düzeltilmesi, "satılan adet"in net olarak yeniden tanımlanması, sonuç özeti betiği, bu rapor.
 
 ## Sonuçlar
 
@@ -143,12 +143,12 @@ Yukarıdaki "Görevler" tablosunda ⏳, 🟡 ve ❓ olan satırlar.
 | Kayıt (Excel) | ❓ Son gün 30 Kasım'dı; kontrol edilmeli |
 | R1 Uygulama yeni soruya cevap veriyor | ✅ |
 | R2 Canlı demo (iki yeni soru, biri zor) | ⏳ Video ve sunumda |
-| R3 Mimari çizimi koddan | ⏳ 18. iş |
+| R3 Mimari çizimi koddan | ✅ [Çizim](rowsetta-mimari.svg) kullanıcı girdisinden çıktıya veri akışını, bileşenlerin çalıştığı yerleri, modelleri ve dış servisleri gösteriyor. |
 | R4 Literatür (en az 5, hedef 7, doğrulanmış) | ⏳ 7 kaynak listelendi, doğrulanmadı |
 | R5 A–E karşılaştırması ve model seçimi gerekçesi | ✅ Tablo ve pilot belgede |
 | R6 Dondurulmuş test seti, sayılar `eval/results/`'tan | ✅ |
 | R7 Excel karşılaştırması, hesap yöntemiyle | ✅ 5/5 doğru, 275 → 211 sn |
-| R8 Repo: README, tek komut, anahtar/ağırlık yok, temiz bilgisayarda denendi | ✅ macOS ve Ubuntu kurulumları doğrulandı. Test edilen sürüm `claude/great-keller-9lz3qy` dalında. |
+| R8 Repo: README, tek komut, anahtar/ağırlık yok, temiz bilgisayarda denendi | ✅ macOS ve Ubuntu kurulumları doğrulandı. Test edilen sürüm `claude/great-keller-9lz3qy` dalında (`463d077`). |
 | R9 Rol tablosu | 🟡 Belgede var, raporda yok |
 | R10 Yapay zekâ kullanımı | 🟡 Kayıt tutuluyor; "TBD"ler ve rapor tablosu kaldı |
 
