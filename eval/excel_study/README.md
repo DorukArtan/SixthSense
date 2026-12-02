@@ -13,6 +13,22 @@ python eval/run.py --method D --questions eval/excel_study/tasks.jsonl --output-
 python eval/excel_study/klm.py
 ```
 
+### Sonuç (2 Aralık)
+
+| Görev | Excel (KLM) | Rowsetta | Rowsetta doğru | Kazanç |
+| --- | --- | --- | --- | --- |
+| G1 · Haziran 2011, Hollanda net satış | 41,4 sn | 39,1 sn | evet | 2,3 sn |
+| G2 · 2011'in ilk 5 ülkesi | 62,4 sn | 54,0 sn | evet | 8,3 sn |
+| G3 · Ekim 2011'in ilk 3 ürünü (adet) | 68,2 sn | 49,8 sn | evet | 18,4 sn |
+| G4 · 2011'de Fransa'ya aylık adet | 58,3 sn | 44,1 sn | evet | 14,2 sn |
+| G5 · 2011'de İspanya'ya fatura sayısı | 44,7 sn | 24,4 sn | evet | 20,3 sn |
+| **Toplam** | **275 sn** | **211 sn** | **5/5** | **64 sn (%23)** |
+
+- **Yöntem:** Excel süresi Keystroke-Level Model ile hesaplandı (Card, Moran ve Newell, 1980; tuş 0,28 · fareyle hedefe gitme 1,10 · tık 0,10 · el değiştirme 0,40 · zihinsel hazırlık 1,35 sn). Rowsetta süresi = soruyu ve cevabı yazmanın aynı modelle hesaplanan süresi + demo MacBook'ta ölçülen yanıt süresi (D, `qwen2.5-coder:7b` Q4_K_M, prompt 1.4, tek çalıştırma).
+- **Excel lehine varsayımlar:** pivot tabloyu bilen, hiç hata yapmayan, menü aramayan kullanıcı; G5 için Excel 365 formülü hazır biliniyor. Gerçek kullanıcıda Excel süresi büyük olasılıkla daha uzun olur.
+- **Rowsetta'da sürenin çoğu yazma:** soruyu ve cevabı yazmak 18–48 sn, yanıt süresi 6–8 sn. G1'in yanıtı ~16,5 sn sürdü; çalıştırmanın ilk sorusu olduğu için büyük olasılıkla modelin belleğe yüklenmesini içeriyor. Tabloda ölçülen değer kullanıldı.
+- **En büyük kazanç zor görevlerde:** G5 (farklı fatura sayısı, Excel'de formül) ve G3 (ürün olmayan kodları ayıklama, pivotta iki filtre).
+
 Aşağıdaki kullanıcı çalışması isteğe bağlıdır; katılımcı bulunursa KLM sonucunu doğrulamak için yapılır.
 
 ## Kullanıcı çalışması (isteğe bağlı)

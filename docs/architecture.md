@@ -210,6 +210,22 @@ Kategoriye göre doğruluk (filtre / sıralama / zaman-iade, her biri 20): A 7/8
 
 Rapordaki hata örneği (başlık 7) için öneri: T005. Eşleştirme "2011'in ilk yarısı" için yanlış bir dönem ipucu (tüm 2011) verdi; model ipucuna güvenip Ocak–Aralık fatura sayısını döndürdü. Bu sonuçlardan sonra prompt veya sözlükte yapılan bir değişiklik bu tabloyu değiştirmez; sonraki sayılar "dondurma sonrası" diye ayrı raporlanır.
 
+### Excel karşılaştırması (R7, 2 Aralık)
+
+| Görev | Excel (KLM) | Rowsetta | Rowsetta doğru | Kazanç |
+| --- | --- | --- | --- | --- |
+| G1 · Haziran 2011, Hollanda net satış | 41,4 sn | 39,1 sn | evet | 2,3 sn |
+| G2 · 2011'in ilk 5 ülkesi | 62,4 sn | 54,0 sn | evet | 8,3 sn |
+| G3 · Ekim 2011'in ilk 3 ürünü (adet) | 68,2 sn | 49,8 sn | evet | 18,4 sn |
+| G4 · 2011'de Fransa'ya aylık adet | 58,3 sn | 44,1 sn | evet | 14,2 sn |
+| G5 · 2011'de İspanya'ya fatura sayısı | 44,7 sn | 24,4 sn | evet | 20,3 sn |
+| **Toplam** | **275 sn** | **211 sn** | **5/5** | **64 sn (%23)** |
+
+- **Yöntem:** Excel süresi Keystroke-Level Model ile hesaplandı (Card, Moran ve Newell, 1980; tuş 0,28 · fareyle hedefe gitme 1,10 · tık 0,10 · el değiştirme 0,40 · zihinsel hazırlık 1,35 sn). Rowsetta süresi = soruyu ve cevabı yazmanın aynı modelle hesaplanan süresi + demo MacBook'ta ölçülen yanıt süresi (D, `qwen2.5-coder:7b` Q4_K_M, prompt 1.4, tek çalıştırma). Adımlar `eval/excel_study/klm.py` içinde.
+- **Excel lehine varsayımlar:** pivot tabloyu bilen, hiç hata yapmayan, menü aramayan kullanıcı; G5 için Excel 365 formülü hazır biliniyor. Gerçek kullanıcıda Excel süresi büyük olasılıkla daha uzun olur.
+- **Rowsetta'da sürenin çoğu yazma:** soruyu ve cevabı yazmak 18–48 sn, yanıt süresi 6–8 sn. G1'in yanıtı ~16,5 sn sürdü; çalıştırmanın ilk sorusu olduğu için büyük olasılıkla modelin belleğe yüklenmesini içeriyor. Tabloda ölçülen değer kullanıldı.
+- **En büyük kazanç zor görevlerde:** G5 (farklı fatura sayısı, Excel'de formül) ve G3 (ürün olmayan kodları ayıklama, pivotta iki filtre).
+
 ### Kaydedilecek ölçümler
 
 - **Doğruluk:** ilk deneme ve düzeltme sonrası execution accuracy; sıralı sorularda sıra da kontrol edilir. Tutarlar yuvarlanmadan önce karşılaştırılır.
@@ -217,7 +233,7 @@ Rapordaki hata örneği (başlık 7) için öneri: T005. Eşleştirme "2011'in i
 - **Düzeltme:** düzeltmeye giden sorgu sayısı ve bunların kaçının düzeldiği.
 - **Hız:** medyan ve p95 uçtan uca süre (model ısınmışken), ilk açılış süresi, soru başına model çağrısı.
 - **Maliyet:** API için gerçek token sayısı × liste fiyatı; yerel model için ek maliyet sıfır, donanım ve süre ayrıca yazılır.
-- **Kazanç (R7):** 4–6 kişi, 5 görevi Excel'de ve Rowsetta'da çözer; yarısı Excel'le, yarısı Rowsetta'yla başlar. Doğru tamamlanan görev başına süre farkı raporlanır.
+- **Kazanç (R7):** 5 görev; Excel süresi Keystroke-Level Model ile hesaplanır, Rowsetta süresi aynı modelle yazma + ölçülen yanıt süresi. Doğru tamamlanan görev başına süre farkı raporlanır.
 - **Hata örneği:** raporun 7. başlığı için en az bir yanlış cevap ve nedeni saklanır.
 
 ### 1. gün model denemesi
@@ -394,7 +410,7 @@ Kalan bütün işler tarih ve bağımlılık sırasıyla. 28 Kasım'da sahibi ol
 | 12 | ✅ Açıklama sorusunun cevabını akışa geri verme (29 Kasım): belirsiz ölçüde [Satılan adet] [Net satış tutarı], yılsız Aralık / 4. çeyrekte [2010] [2011] düğmeleri; `pipeline.answer(..., choices=...)`, `LinkedQuestion.options`, `Answer.options` | Muhammed Said Tosun | 4 | 2 Aralık |
 | 13 | ✅ A–E değerlendirmeleri ve sonuç tabloları (29 Kasım; "Test seti sonuçları" bölümü) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 10, 11 | 3 Aralık |
 | 14 | ✅ Gemini (E) ücretsiz katmanda, faturalama hesabı yok (29 Kasım): `gemini-3.5-flash-lite` (15 RPM, 500 RPD); istekler 4,5 sn aralıklı, 429'da 10/20/40 sn bekleyip tekrar; geliştirme setinde E: 20/20 (prompt 1.4) | Muhammed Said Tosun (istemci), Mehmet Doruk Artan (çalıştırma) | 4 | 3 Aralık |
-| 15 | 🟡 Excel karşılaştırması (R7), yöntem: Excel süreleri Keystroke-Level Model ile hesaplanır, Rowsetta süreleri ölçülür (`eval/excel_study/klm.py`, 30 Kasım); 5 görevin D ile demo bilgisayarında çalıştırılması kaldı | Nilsu Kına (hazırlık: Muhammed Said Tosun) | 6 | 3 Aralık |
+| 15 | ✅ Excel karşılaştırması (R7), Keystroke-Level Model ile (2 Aralık; "Excel karşılaştırması" bölümü): 5/5 doğru, Excel 275 sn → Rowsetta 211 sn, görev başına medyan kazanç 14,2 sn | Muhammed Said Tosun (Nilsu Kına'nın yerine) | 6 | 3 Aralık |
 | 16 | ✅ Rapor için yanlış cevap örneği ve nedeni (29 Kasım; hata analizi, önerilen örnek T005) | Muhammed Said Tosun (Mehmet Doruk Artan'ın yerine) | 13 | 3 Aralık |
 | 17 | Temiz bilgisayarda tek komutla kurulum testi (R8) | Mehmet Doruk Artan | 13 | 4 Aralık |
 | 18 | Mimari çiziminin çalışan koddan yeniden çizimi (R3) | Muhammed Said Tosun | 6 | 4 Aralık |
