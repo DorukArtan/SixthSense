@@ -43,7 +43,7 @@ DEFAULT_SOURCE = ROOT / "data" / "raw" / "Online Retail.xlsx"
 DB_PATH = ROOT / "data" / "rowsetta.sqlite"
 SCHEMA = ROOT / "db" / "schema.sql"
 NON_PRODUCT_CONFIG = ROOT / "config" / "non_product_codes.json"
-RULE_VERSION = "0.1"
+RULE_VERSION = "0.2"  # 0.2: sold_qty is net of cancellations
 SOURCE_COLUMNS = (
     "InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice", "Country",
 )

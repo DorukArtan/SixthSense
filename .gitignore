@@ -10,6 +10,7 @@ data/
 
 # evaluation outputs
 eval/results/
+eval/excel_study/results/
 
 # python
 __pycache__/
@@ -22,3 +23,9 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# graphify: keep graph.html, graph.json, GRAPH_REPORT.md; ignore local cache and state
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json
+graphify-out/cost.json

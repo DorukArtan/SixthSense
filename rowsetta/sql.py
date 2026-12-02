@@ -18,6 +18,7 @@ Raise SqlError with kind "syntax" | "column" | "params" (repairable) or
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from contextlib import closing
 from math import isfinite
@@ -32,7 +33,11 @@ from rowsetta.types import QueryResult, SqlError
 ALLOWED_TABLES = frozenset({"sales", "products"})
 SELECT_STATEMENTS = (exp.Select, exp.Union, exp.Intersect, exp.Except)
 PROGRESS_INTERVAL = 1_000
+# The progress handler cannot interrupt a single VM step, so cap string/blob size instead
+# (printf, zeroblob or replace could otherwise build a ~1 GB value in one step).
+MAX_VALUE_BYTES = 10_000_000
 TIMEOUT_MESSAGE = "SQL query exceeded its time limit."
+TRAILING_TERMINATORS = re.compile(r"[\s;]+\Z")
 
 
 class _ParameterBindings(dict):
@@ -60,6 +65,7 @@ def connect_readonly(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True, timeout=0.0)
     try:
         conn.execute("PRAGMA query_only = ON").close()
+        conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
         conn.set_authorizer(_authorize_reads)
     except sqlite3.Error:
         conn.close()
@@ -102,6 +108,8 @@ def validate(sql: str, params: dict, conn: sqlite3.Connection) -> None:
     """Raise SqlError if the query fails policy, binding or preparation checks."""
     if not isinstance(sql, str) or "\0" in sql:
         raise SqlError("syntax", "A valid SQL string is required.")
+    # SQLite reads `SELECT 1;;` as a second, empty statement; SQLGlot already ignores it.
+    sql = TRAILING_TERMINATORS.sub("", sql)
     try:
         statements = [
             statement for statement in parse(sql, read="sqlite")
@@ -169,7 +177,7 @@ def run_query(
                 raise SqlError("timeout", TIMEOUT_MESSAGE)
             with closing(conn.cursor()) as cursor:
                 cursor.row_factory = None
-                cursor.execute(sql, params)
+                cursor.execute(TRAILING_TERMINATORS.sub("", sql), params)
                 columns = [column[0] for column in cursor.description]
                 rows = cursor.fetchmany(max_rows + 1)
         finally:

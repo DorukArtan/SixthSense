@@ -21,6 +21,7 @@ from contextlib import closing
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from functools import partial
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -147,11 +148,33 @@ def _failure_reason(question: Question, answer: Answer, gold: QueryResult | None
         return "answer_truncated"
     assert gold is not None
     actual_rows = [tuple(row) for row in answer.rows]
-    if question.ordered:
-        matches = actual_rows == gold.rows
-    else:
-        matches = Counter(actual_rows) == Counter(gold.rows)
-    return "" if matches else "row_mismatch"
+    return "" if _rows_match(actual_rows, gold.rows, question.ordered) else "row_mismatch"
+
+
+def _same_rows(actual: list[tuple], gold: list[tuple], ordered: bool) -> bool:
+    return actual == gold if ordered else Counter(actual) == Counter(gold)
+
+
+def _rows_match(actual: list[tuple], gold: list[tuple], ordered: bool) -> bool:
+    """Compare results, allowing the columns to come in another order (Zhong et al., 2020).
+
+    Extra or missing columns still fail. Only permutations whose columns hold the
+    same values are tried, so the check stays cheap.
+    """
+    if _same_rows(actual, gold, ordered):
+        return True
+    if not actual or not gold or len({len(row) for row in actual + gold}) != 1:
+        return False
+    actual_columns = [Counter(column) for column in zip(*actual)]
+    candidates = [
+        [index for index, values in enumerate(actual_columns) if values == Counter(column)]
+        for column in zip(*gold)
+    ]
+    for order in product(*candidates):
+        if len(set(order)) == len(order):
+            if _same_rows([tuple(row[index] for index in order) for row in actual], gold, ordered):
+                return True
+    return False
 
 
 def _token_total(answer: Answer, field: str) -> int | None:
@@ -188,8 +211,8 @@ def evaluate(questions: list[Question], questions_sha256: str, method: str, sett
             answer = predict(question.text)
         except NotImplementedError as error:
             raise EvaluationError(f"Method {method} is unavailable until {error} is implemented.") from error
-        except (SqlError, sqlite3.Error) as error:
-            message = error.message if isinstance(error, SqlError) else str(error)
+        except Exception as error:  # one failing question (model outage, API quota ...) must not discard the run
+            message = error.message if isinstance(error, SqlError) else f"{type(error).__name__}: {error}"
             answer = Answer("error", question.text, message=message)
         elapsed_ms = (perf_counter() - started) * 1000
 
@@ -259,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--method", choices=METHODS, required=True)
     parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
     parser.add_argument("--max-rows", type=int, help="row cap for both answers and reference queries")
+    parser.add_argument("--output-dir", type=Path, help="where to write the CSV (default eval/results)")
     args = parser.parse_args(argv)
     if args.max_rows is not None and not 0 < args.max_rows < sys.maxsize:
         parser.error("--max-rows must be a positive row count.")
@@ -272,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         questions, checksum = load_questions(args.questions)
         rows = evaluate(questions, checksum, args.method, settings)
-        output = write_results(rows, args.method, RESULTS_DIR)
+        output = write_results(rows, args.method, args.output_dir or RESULTS_DIR)
     except (EvaluationError, OSError, sqlite3.Error) as error:
         print(f"Evaluation failed. {error}", file=sys.stderr)
         return 1

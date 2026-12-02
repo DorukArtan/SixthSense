@@ -119,6 +119,16 @@ def test_month_boundary_membership(sample):
     assert rows == [(1,), (5,)]
 
 
+def test_sold_quantity_subtracts_cancellations(sample):
+    # France, May 2011: 10 mugs sold and 2 cancelled (C1001) -> 8. A fully cancelled order must not top a ranking.
+    db, *_ = sample
+    sold = db.execute(
+        "SELECT SUM(sold_qty) FROM sales WHERE country = 'France' AND stock_code = 'A001' "
+        "AND invoice_at >= '2011-05-01' AND invoice_at < '2011-06-01'"
+    ).fetchone()
+    assert sold == (8,)
+
+
 def test_product_label_and_join_cardinality(sample):
     db, *_ = sample
     label = db.execute("SELECT product_name FROM products WHERE stock_code = 'A001'").fetchone()
@@ -191,6 +201,27 @@ def test_validate_classifies_invalid_queries(sample, sql, params, kind):
     with pytest.raises(SqlError) as failure:
         validate(sql, params, db)
     assert failure.value.kind == kind
+
+
+def test_run_accepts_repeated_trailing_semicolons(sample):
+    result = run_query("SELECT COUNT(*) AS n FROM sales;; \n", {}, sample[0], timeout_s=3, max_rows=200)
+    assert result.rows == [(10,)]
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT length(zeroblob(50000000)) AS n",
+    "SELECT length(printf('%.*c', 50000000, 'x')) AS n",
+])
+def test_run_never_builds_a_50_mb_value(sample, sql):
+    db, *_ = sample
+    # One VM step builds each value, so the progress-handler deadline cannot stop it.
+    try:
+        result = run_query(sql, {}, db, timeout_s=3, max_rows=1)
+    except SqlError as error:
+        assert error.kind == "runtime"
+    else:
+        # Newer SQLite versions return NULL from printf at the length limit instead of an error.
+        assert result.rows == [(None,)]
 
 
 def test_run_rejects_writes_before_sqlite_execution(sample):
