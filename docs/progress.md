@@ -2,7 +2,7 @@
 
 2 Aralık 2026 (ilk sürüm 30 Kasım) · SixthSense · Teslim: 6 Aralık 2026, 23.59
 
-Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alındı, hangi kararlar verildi, neler kaldı. Ayrıntılar [`architecture.md`](architecture.md)'de, yapay zekâ kullanımının satır satır kaydı [`ai-usage.md`](ai-usage.md)'de.
+Bu rapor projenin o anki durumunu özetler: neler bitti, hangi sonuçlar alındı, hangi kararlar verildi, neler kaldı. Ayrıntılar [`architecture.md`](architecture.md)'de, yapay zekâ kullanımının satır satır kaydı [`ai-usage.md`](ai-usage.md)'de. İşi devralacak kişi için özet: [`devir-teslim.md`](devir-teslim.md).
 
 ## Özet
 
@@ -147,7 +147,7 @@ Yukarıdaki "Görevler" tablosunda ⏳, 🟡 ve ❓ olan satırlar.
 python -m venv .venv && source .venv/bin/activate
 ./scripts/setup.sh            # paketler, UCI verisi, SQLite, yerel model
 streamlit run app.py          # arayüz
-python -m pytest -q           # 195 test
+python -m pytest -q           # 200 test
 python eval/run.py --method D # test setinde D (E için .env'de GEMINI_API_KEY)
 python eval/summarize.py      # sonuç tablosu
 ```
