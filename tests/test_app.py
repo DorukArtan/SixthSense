@@ -36,7 +36,7 @@ def test_a_single_total_is_shown_as_a_gbp_value_card(monkeypatch):
     app = submit(monkeypatch, Answer(
         "ok", QUESTION, sql="SELECT 1", columns=["net_sales_u"], rows=[(175270800,)], chart="value",
     ))
-    assert [(metric.label, metric.value) for metric in app.metric] == [("net_sales (GBP)", "£17,527.08")]
+    assert [(metric.label, metric.value) for metric in app.metric] == [("Net satış tutarı (GBP)", "£17,527.08")]
 
 
 def test_a_ranking_is_drawn_as_a_chart_next_to_the_gbp_table(monkeypatch):
@@ -68,6 +68,31 @@ def test_model_runs_once_per_submitted_question(monkeypatch):
     app.run()  # any later rerun, e.g. a widget change
     assert calls == [QUESTION]
     assert len(app.dataframe) == 1  # the answer is still on screen after the rerun
+    assert app.text_input(key="question_input").value == ""
+    assert app.session_state["question_history"] == [QUESTION]
+
+    next_question = "2011 yılının aylık net satışlarını göster"
+    app.text_input(key="question_input").input(next_question)
+    app.button[0].click().run()
+    assert calls == [QUESTION, next_question]
+    assert app.text_input(key="question_input").value == ""
+    assert app.session_state["question_history"] == [QUESTION, next_question]
+    assert QUESTION in [element.value for element in app.text]
+
+
+def test_clicking_example_submits_it_and_clears_the_draft(monkeypatch):
+    answer = Mock(return_value=Answer("ok", QUESTION))
+    monkeypatch.setattr(pipeline, "answer", answer)
+    app = AppTest.from_file(str(APP)).run()
+
+    app.text_input(key="question_input").input("Taslak soru").run()
+    answer.assert_not_called()
+    app.button(key="example-0").click().run()
+
+    assert answer.call_count == 1
+    assert answer.call_args.args[0] == QUESTION
+    assert app.text_input(key="question_input").value == ""
+    assert app.session_state["question_history"] == [QUESTION]
 
 
 def test_a_clarification_button_reruns_the_question_with_the_choice(monkeypatch):
@@ -84,9 +109,10 @@ def test_a_clarification_button_reruns_the_question_with_the_choice(monkeypatch)
     app.text_input[0].input("2011'de en iyi ürünümüz hangisiydi?")
     app.button[0].click().run()
 
-    labels = [button.label for button in app.button[1:]]
+    labels = [button.label for button in app.button if button.key and button.key.startswith("choice-")]
     assert labels == ["Satılan adet", "Net satış tutarı"]
-    app.button[1].click().run()
+    app.button(key="choice-metric-sold_qty").click().run()
 
     assert calls == [{}, {"metric": "sold_qty"}]
     assert [metric.value for metric in app.metric] == ["5"]
+    assert app.session_state["question_history"] == ["2011'de en iyi ürünümüz hangisiydi?"]
