@@ -12,10 +12,10 @@ SWE015 Introduction to Large Language Models · Final project · Topic 6 (Text-t
 
 The local demo uses one model, **Qwen2.5-Coder 7B Instruct**, through Ollama. The first setup downloads the model (about 4.7 GB), the Python packages and the UCI workbook. After setup, the local demo runs offline without an API key. [Model on Ollama](https://ollama.com/library/qwen2.5-coder:7b-instruct-q4_K_M)
 
-1. Clone the project branch and enter the repository.
+1. Clone the project and enter the repository.
 
    ```bash
-   git clone --branch claude/great-keller-9lz3qy https://github.com/DorukArtan/SixthSense.git
+   git clone https://github.com/DorukArtan/SixthSense.git
    cd SixthSense
    ```
 
